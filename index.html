@@ -1,0 +1,3897 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Incontro - spotkajmy się!</title>
+  <!-- Font Lato -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body, input, select, button, textarea {
+      font-family: 'Lato', sans-serif !important;
+    }
+    #map {
+      width: 100%;
+      height: 100%;
+      background-color: #27272a;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #18181b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3f3f46;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #52525b;
+    }
+    .pac-container {
+      background-color: #27272a !important;
+      border: 1px solid #52525b !important;
+      border-radius: 0px !important;
+      font-family: 'Lato', sans-serif !important;
+      color: #f4f4f5 !important;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.7) !important;
+      z-index: 9999 !important;
+    }
+    .pac-item {
+      border-top: 1px solid #3f3f46 !important;
+      color: #d4d4d8 !important;
+      padding: 8px 12px !important;
+      cursor: pointer;
+    }
+    .pac-item:hover, .pac-item-selected {
+      background-color: #3f3f46 !important;
+    }
+    .pac-item-query {
+      color: #ffffff !important;
+      font-weight: 700 !important;
+    }
+    /* Pełny ciemny motyw wizytówek Google Maps InfoWindow (również dla natywnych POI i nowych klas GMaps) */
+    .gm-style .gm-style-iw-c {
+      background-color: #18181b !important;
+      color: #f4f4f5 !important;
+      border: 1px solid #3f3f46 !important;
+      border-radius: 0px !important;
+      padding: 0 !important;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.85) !important;
+    }
+    .gm-style .gm-style-iw-d {
+      overflow: auto !important;
+      padding: 0 !important;
+      background-color: #18181b !important;
+      color: #f4f4f5 !important;
+    }
+    .gm-style .gm-style-iw-chr {
+      background-color: #18181b !important;
+      border-bottom: 1px solid #27272a !important;
+    }
+    .gm-style .gm-style-iw-ch {
+      color: #f4f4f5 !important;
+      font-weight: 900 !important;
+      font-family: 'Lato', sans-serif !important;
+    }
+    .gm-style .gm-style-iw-tc::after {
+      background: #18181b !important;
+      border: 1px solid #3f3f46 !important;
+    }
+    .gm-style .gm-style-iw-chr {
+      position: relative !important;
+      display: flex !important;
+      justify-content: flex-end !important;
+      align-items: center !important;
+      padding: 4px 4px 0 0 !important;
+      min-height: 32px !important;
+    }
+    .gm-style .gm-ui-hover-effect {
+      position: relative !important;
+      top: auto !important;
+      right: auto !important;
+      left: auto !important;
+      margin: 0 !important;
+      background: transparent !important;
+      background-color: transparent !important;
+      width: 28px !important;
+      height: 28px !important;
+      opacity: 0.9 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .gm-style .gm-ui-hover-effect:hover {
+      opacity: 1 !important;
+      background-color: rgba(255,255,255,0.14) !important;
+    }
+    .gm-style .gm-ui-hover-effect > span {
+      margin: 0 !important;
+      background-color: #f4f4f5 !important;
+      filter: none !important;
+    }
+    select {
+      color-scheme: dark;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23e4e4e7' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      background-size: 14px 14px;
+      padding-right: 2.25rem !important;
+    }
+    @keyframes flyToVoteBadge {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      70% { transform: translate(var(--fly-x, -120px), var(--fly-y, -260px)) scale(0.55); opacity: 0.95; }
+      100% { transform: translate(var(--fly-x, -120px), var(--fly-y, -260px)) scale(0.18); opacity: 0; }
+    }
+    .fly-to-vote-chip {
+      position: fixed; z-index: 120; pointer-events: none;
+      background: #2870d4; color: #ffffff; border: 1px solid #2870d4;
+      padding: 8px 14px; font-size: 11px; font-weight: 900;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      box-shadow: 0 14px 30px rgba(0, 102, 204, 0.55);
+      animation: flyToVoteBadge 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-zinc-900 text-zinc-100 overflow-hidden h-screen selection:bg-[#2870d4] selection:text-white">
+
+  <!-- EKRAN POWITALNY: INCONTRO -->
+  <div id="welcomeScreen" class="fixed inset-0 z-50 bg-zinc-900 text-zinc-100 flex items-center justify-center p-6 overflow-y-auto">
+    <!-- Mini samouczek (dymek przykrywający ekran powitalny) -->
+    <div id="miniTutorialBanner" class="absolute inset-0 z-20 bg-zinc-950/80 backdrop-blur-sm flex items-center justify-center p-6">
+      <div class="bg-zinc-800 border-2 border-[#2870d4] p-6 sm:p-8 max-w-lg w-full text-left space-y-4 shadow-2xl relative">
+        <div class="text-base font-black uppercase tracking-wider text-[#2870d4]">Jak to działa?</div>
+        <ul class="space-y-2.5 text-sm sm:text-base text-zinc-200 leading-relaxed list-disc pl-5 marker:text-[#2870d4]">
+          <li class="pl-1"><span class="font-bold text-white">Kiedy?</span> – Wybierz kiedy</li>
+          <li class="pl-1"><span class="font-bold text-white">Kto?</span> – Wpisz min. 2 osoby z adresami</li>
+          <li class="pl-1"><span class="font-bold text-white">Jakie plany?</span> – Wybierz kategorię, a Incontro zaproponuje najlepsze miejsca do spotkania.</li>
+          <li class="pl-1">Przy maksymalnie 3 lokalach kliknij „może tu?” na górze strony, aby przejść do podsumowania propozycji.</li>
+        </ul>
+        <div class="pt-2">
+          <button type="button" onclick="dismissMiniTutorial()" class="w-full py-2.5 bg-[#2870d4] hover:bg-[#1f457a] text-white text-sm font-bold uppercase tracking-wider transition">
+            OK, zaczynamy!
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="max-w-2xl w-full space-y-7 text-center my-auto">
+      <div class="space-y-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 bg-zinc-800 border border-zinc-700 text-[#2870d4] text-xs font-bold uppercase tracking-widest">
+          ■ Warszawa
+        </div>
+        <h1 class="text-5xl sm:text-6xl font-black tracking-tight text-white uppercase">
+          incontro
+        </h1>
+        <p class="text-zinc-200 text-lg sm:text-xl max-w-lg mx-auto font-bold tracking-tight">
+          to gdzie i kiedy się widzimy?
+        </p>
+      </div>
+
+
+
+      <!-- Karta powitalna -->
+      <div class="bg-zinc-800 border border-zinc-700 p-6 sm:p-8 space-y-6 text-left shadow-2xl">
+
+        <!-- KROK A: KIEDY? -->
+        <div class="space-y-3 pb-5 border-b border-zinc-700">
+          <h2 class="text-lg font-black uppercase tracking-wider text-center text-white">
+            kiedy?
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <select
+              id="welcomeDaySelect"
+              onchange="syncWelcomeDateTime()"
+              class="w-full px-3.5 py-2.5 bg-zinc-900 border border-zinc-600 text-white text-sm font-bold focus:outline-none focus:border-[#2870d4]"
+            >
+              <option value="0">Poniedziałek</option>
+              <option value="1">Wtorek</option>
+              <option value="2">Środa</option>
+              <option value="3">Czwartek</option>
+              <option value="4" selected>Piątek</option>
+              <option value="5">Sobota</option>
+              <option value="6">Niedziela</option>
+            </select>
+            <select
+              id="welcomeTimeSelect"
+              onchange="syncWelcomeDateTime()"
+              class="w-full px-3.5 py-2.5 bg-zinc-900 border border-zinc-600 text-white text-sm font-bold focus:outline-none focus:border-[#2870d4]"
+            >
+              <option value="00:00">00:00</option>
+              <option value="00:30">00:30</option>
+              <option value="01:00">01:00</option>
+              <option value="01:30">01:30</option>
+              <option value="02:00">02:00</option>
+              <option value="02:30">02:30</option>
+              <option value="03:00">03:00</option>
+              <option value="03:30">03:30</option>
+              <option value="04:00">04:00</option>
+              <option value="04:30">04:30</option>
+              <option value="05:00">05:00</option>
+              <option value="05:30">05:30</option>
+              <option value="06:00">06:00</option>
+              <option value="06:30">06:30</option>
+              <option value="07:00">07:00</option>
+              <option value="07:30">07:30</option>
+              <option value="08:00">08:00</option>
+              <option value="08:30">08:30</option>
+              <option value="09:00">09:00</option>
+              <option value="09:30">09:30</option>
+              <option value="10:00">10:00</option>
+              <option value="10:30">10:30</option>
+              <option value="11:00">11:00</option>
+              <option value="11:30">11:30</option>
+              <option value="12:00">12:00</option>
+              <option value="12:30">12:30</option>
+              <option value="13:00">13:00</option>
+              <option value="13:30">13:30</option>
+              <option value="14:00">14:00</option>
+              <option value="14:30">14:30</option>
+              <option value="15:00">15:00</option>
+              <option value="15:30">15:30</option>
+              <option value="16:00">16:00</option>
+              <option value="16:30">16:30</option>
+              <option value="17:00">17:00</option>
+              <option value="17:30">17:30</option>
+              <option value="18:00">18:00</option>
+              <option value="18:30">18:30</option>
+              <option value="19:00">19:00</option>
+              <option value="19:30" selected>19:30</option>
+              <option value="20:00">20:00</option>
+              <option value="20:30">20:30</option>
+              <option value="21:00">21:00</option>
+              <option value="21:30">21:30</option>
+              <option value="22:00">22:00</option>
+              <option value="22:30">22:30</option>
+              <option value="23:00">23:00</option>
+              <option value="23:30">23:30</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- KROK A2: KTO? -->
+        <div class="space-y-3 pb-5 border-b border-zinc-700">
+          <h2 class="text-lg font-black uppercase tracking-wider text-center text-white">
+            kto?
+          </h2>
+          <div id="welcomeParticipantsList" class="space-y-2"></div>
+          <div id="welcomeAddressError" class="hidden text-center text-xs font-bold text-rose-400"></div>
+          <div class="pt-1 flex justify-center">
+            <button
+              type="button"
+              onclick="addWelcomeParticipant()"
+              class="text-xs font-bold uppercase tracking-wider px-3.5 py-2 bg-zinc-900 hover:bg-[#2870d4] border border-zinc-600 hover:border-[#2870d4] text-zinc-200 hover:text-white transition"
+            >
+              + ktoś jeszcze
+            </button>
+          </div>
+        </div>
+
+        <!-- KROK B: JAKIE PLANY? -->
+        <div class="space-y-3">
+          <h2 class="text-lg font-black uppercase tracking-wider text-center text-white">jakie plany?</h2>
+
+          <!-- Kafelki kategorii z prostymi, jednokolorowymi ikonami SVG i wyśrodkowanym tekstem -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="welcomeCategories">
+            <button type="button" onclick="startWithCategory('drinks')" class="p-5 bg-zinc-900 hover:bg-[#2870d4] border border-zinc-700 hover:border-[#3388dd] transition flex flex-col items-center justify-center text-center group">
+              <div class="mb-2.5 text-[#2870d4] group-hover:text-white" id="wIcon_drinks"></div>
+              <div class="font-bold text-sm text-white">Drineczki</div>
+            </button>
+            <button type="button" onclick="startWithCategory('food')" class="p-5 bg-zinc-900 hover:bg-[#2870d4] border border-zinc-700 hover:border-[#3388dd] transition flex flex-col items-center justify-center text-center group">
+              <div class="mb-2.5 text-[#2870d4] group-hover:text-white" id="wIcon_food"></div>
+              <div class="font-bold text-sm text-white">Jedzenie</div>
+            </button>
+            <button type="button" onclick="startWithCategory('coffee')" class="p-5 bg-zinc-900 hover:bg-[#2870d4] border border-zinc-700 hover:border-[#3388dd] transition flex flex-col items-center justify-center text-center group">
+              <div class="mb-2.5 text-[#2870d4] group-hover:text-white" id="wIcon_coffee"></div>
+              <div class="font-bold text-sm text-white">Kawka</div>
+            </button>
+            <button type="button" onclick="startWithCategory('active')" class="p-5 bg-zinc-900 hover:bg-[#2870d4] border border-zinc-700 hover:border-[#3388dd] transition flex flex-col items-center justify-center text-center group">
+              <div class="mb-2.5 text-[#2870d4] group-hover:text-white" id="wIcon_active"></div>
+              <div class="font-bold text-sm text-white">Aktywności</div>
+            </button>
+            <button type="button" onclick="startWithCategory('relax')" class="p-5 bg-zinc-900 hover:bg-[#2870d4] border border-zinc-700 hover:border-[#3388dd] transition flex flex-col items-center justify-center text-center group">
+              <div class="mb-2.5 text-[#2870d4] group-hover:text-white" id="wIcon_relax"></div>
+              <div class="font-bold text-sm text-white">Relaks</div>
+            </button>
+            <button type="button" onclick="toggleWelcomeCustomBox()" class="p-5 bg-zinc-900 hover:bg-[#2870d4] border border-zinc-700 hover:border-[#3388dd] transition flex flex-col items-center justify-center text-center group">
+              <div class="mb-2.5 text-[#2870d4] group-hover:text-white" id="wIcon_custom"></div>
+              <div class="font-bold text-sm text-white">Własne</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Własne hasło (ukryte domyślnie, bez linii podziału i etykiety) -->
+        <div id="welcomeCustomBox" class="hidden pt-1">
+          <div class="flex gap-2">
+            <input
+              id="welcomeCustomInput"
+              type="text"
+              placeholder="np. sauna, gokarty, kino, ramen, bilard..."
+              onkeydown="if(event.key==='Enter') startWithCustomInput()"
+              class="flex-1 px-4 py-3 bg-zinc-900 border border-zinc-600 text-white text-sm font-medium placeholder-zinc-400 focus:outline-none focus:border-[#2870d4]"
+            />
+            <button
+              type="button"
+              onclick="startWithCustomInput()"
+              class="px-5 py-3 bg-[#2870d4] hover:bg-[#1f457a] text-white font-bold text-sm uppercase tracking-wider transition shrink-0"
+            >
+              Szukaj →
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- GŁÓWNY EKRAN APLIKACJI -->
+  <div class="flex flex-col lg:flex-row h-screen w-screen">
+    <!-- PRZEŁĄCZNIK MOBILNY: LISTA / MAPA (domyślnie lista) -->
+    <div class="flex lg:hidden bg-zinc-950 border-b border-zinc-700 shrink-0 z-20">
+      <button type="button" id="mobileTabListBtn" onclick="setMobileView('list')" class="flex-1 py-2.5 text-xs font-black uppercase tracking-wider bg-[#2870d4] text-white transition">
+        Lista
+      </button>
+      <button type="button" id="mobileTabMapBtn" onclick="setMobileView('map')" class="flex-1 py-2.5 text-xs font-black uppercase tracking-wider bg-zinc-900 text-zinc-300 transition">
+        Mapa
+      </button>
+    </div>
+
+    <!-- LEWY PANEL STEROWANIA -->
+    <div id="leftControlPanel" class="w-full lg:w-[490px] bg-zinc-900 border-r border-zinc-700 flex flex-col flex-1 lg:flex-none lg:h-full overflow-hidden z-10">
+      <!-- Nagłówek -->
+      <div class="px-5 py-3.5 border-b border-zinc-700 flex items-center justify-between bg-zinc-950">
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="openWelcome()" class="text-xl font-black tracking-tight text-white uppercase hover:text-[#2870d4] transition" title="Wróć do ekranu powitalnego">
+            incontro
+          </button>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-zinc-800 border border-zinc-600 text-zinc-200">Warszawa</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="openVoteModal(event)" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1.5 bg-zinc-800 text-[#2870d4] border border-[#2870d4] hover:bg-[#2870d4]/15 transition">
+            MOŻE TU? (<span id="voteCount">0</span>/3)
+          </button>
+        </div>
+      </div>
+
+      <!-- Przewijana zawartość -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+
+        <!-- CO? -->
+        <div class="space-y-2.5">
+          <span class="text-xs font-black uppercase tracking-widest text-white">CO?</span>
+          <div class="flex flex-wrap gap-1.5" id="categoryButtons"></div>
+          <div id="customQueryBox" class="hidden pt-1">
+            <div class="flex gap-1.5">
+              <input
+                id="customQueryInput"
+                type="text"
+                placeholder="Wpisz hasło np. sauna, gokarty, kino..."
+                onkeydown="if(event.key==='Enter') recalculate(true)"
+                oninput="onCustomQueryChange(this.value)"
+                class="flex-1 text-sm px-3 py-2 border border-[#2870d4] bg-zinc-800 text-white placeholder-zinc-400 focus:outline-none"
+              />
+              <button type="button" onclick="recalculate(true)" class="px-3 py-2 bg-[#2870d4] hover:bg-[#1f457a] text-white text-xs font-bold uppercase">
+                Szukaj
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KIEDY? (sam dzień i godzina) -->
+        <div class="space-y-2.5 pt-3 border-t border-zinc-700">
+          <span class="text-xs font-black uppercase tracking-widest text-white">KIEDY?</span>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="daySelect" onchange="syncMainDateTime()" class="text-xs font-bold px-3 py-2 border border-zinc-600 bg-zinc-800 text-zinc-100 focus:outline-none focus:border-[#2870d4]">
+              <option value="0">Poniedziałek</option>
+              <option value="1">Wtorek</option>
+              <option value="2">Środa</option>
+              <option value="3">Czwartek</option>
+              <option value="4" selected>Piątek</option>
+              <option value="5">Sobota</option>
+              <option value="6">Niedziela</option>
+            </select>
+            <select
+              id="timeSelect"
+              onchange="syncMainDateTime()"
+              class="text-xs font-bold px-3 py-2 border border-zinc-600 bg-zinc-800 text-zinc-100 focus:outline-none focus:border-[#2870d4]"
+            >
+              <option value="00:00">00:00</option>
+              <option value="00:30">00:30</option>
+              <option value="01:00">01:00</option>
+              <option value="01:30">01:30</option>
+              <option value="02:00">02:00</option>
+              <option value="02:30">02:30</option>
+              <option value="03:00">03:00</option>
+              <option value="03:30">03:30</option>
+              <option value="04:00">04:00</option>
+              <option value="04:30">04:30</option>
+              <option value="05:00">05:00</option>
+              <option value="05:30">05:30</option>
+              <option value="06:00">06:00</option>
+              <option value="06:30">06:30</option>
+              <option value="07:00">07:00</option>
+              <option value="07:30">07:30</option>
+              <option value="08:00">08:00</option>
+              <option value="08:30">08:30</option>
+              <option value="09:00">09:00</option>
+              <option value="09:30">09:30</option>
+              <option value="10:00">10:00</option>
+              <option value="10:30">10:30</option>
+              <option value="11:00">11:00</option>
+              <option value="11:30">11:30</option>
+              <option value="12:00">12:00</option>
+              <option value="12:30">12:30</option>
+              <option value="13:00">13:00</option>
+              <option value="13:30">13:30</option>
+              <option value="14:00">14:00</option>
+              <option value="14:30">14:30</option>
+              <option value="15:00">15:00</option>
+              <option value="15:30">15:30</option>
+              <option value="16:00">16:00</option>
+              <option value="16:30">16:30</option>
+              <option value="17:00">17:00</option>
+              <option value="17:30">17:30</option>
+              <option value="18:00">18:00</option>
+              <option value="18:30">18:30</option>
+              <option value="19:00">19:00</option>
+              <option value="19:30" selected>19:30</option>
+              <option value="20:00">20:00</option>
+              <option value="20:30">20:30</option>
+              <option value="21:00">21:00</option>
+              <option value="21:30">21:30</option>
+              <option value="22:00">22:00</option>
+              <option value="22:30">22:30</option>
+              <option value="23:00">23:00</option>
+              <option value="23:30">23:30</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- KTO? (zwijana sekcja, bez liczby osób w nawiasie, "+ ktoś jeszcze" pod osobami) -->
+        <div class="space-y-2.5 pt-3 border-t border-zinc-700">
+          <button type="button" onclick="toggleSection('ktoSectionBody', 'ktoChevron')" class="w-full flex items-center justify-between text-left">
+            <span class="text-xs font-black uppercase tracking-widest text-white">
+              KTO? <span id="participantCount" class="hidden">0</span>
+            </span>
+            <span id="ktoChevron" class="text-sm text-[#2870d4] font-black">▸</span>
+          </button>
+
+          <div id="ktoSectionBody" class="hidden space-y-2.5">
+            <div id="emptyParticipantsHint" class="p-3.5 bg-zinc-800/80 border border-zinc-700 text-xs text-zinc-300">
+              ■ Pokazujemy po 1 najwyżej ocenianym miejscu w różnych dzielnicach Warszawy (max. 10). Kliknij <strong class="text-white">+ ktoś jeszcze</strong>, aby wyznaczyć punkt pośrodku (równy i najkrótszy dojazd).
+            </div>
+
+            <div id="participantsList" class="space-y-2.5"></div>
+
+            <div class="pt-1 flex justify-center">
+              <button
+                type="button"
+                onclick="addParticipant()"
+                class="text-xs font-bold uppercase tracking-wider px-3.5 py-2 bg-zinc-800 hover:bg-[#2870d4] border border-zinc-600 hover:border-[#2870d4] text-zinc-200 hover:text-white transition"
+              >
+                + ktoś jeszcze
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GDZIE? (zwijana sekcja, domyślnie zwinięta: minimalna ocena, czas dojazdu, sprawdź konkretne miejsce bez ramki) -->
+        <div class="space-y-2.5 pt-3 border-t border-zinc-700">
+          <button type="button" onclick="toggleSection('gdzieSectionBody', 'gdzieChevron')" class="w-full flex items-center justify-between text-left">
+            <span class="text-xs font-black uppercase tracking-widest text-white">
+              GDZIE?
+            </span>
+            <span id="gdzieChevron" class="text-sm text-[#2870d4] font-black">▸</span>
+          </button>
+
+          <div id="gdzieSectionBody" class="hidden space-y-4 pt-1">
+            <!-- Oceny co 0.5 -->
+            <div class="space-y-1.5">
+              <span class="text-[11px] font-bold text-zinc-300">Minimalna ocena:</span>
+              <div class="grid grid-cols-5 gap-1" id="ratingFilters"></div>
+            </div>
+
+            <!-- Limit czasu dojazdu (dynamiczne progi) -->
+            <div class="space-y-1.5">
+              <span class="text-[11px] font-bold text-zinc-300">Czas dojazdu:</span>
+              <div class="grid grid-cols-4 gap-1" id="travelLimitFilters"></div>
+            </div>
+
+            <!-- Sprawdź, jak dojedziecie (bez ramki) -->
+            <div class="space-y-2 pt-2 border-t border-zinc-800">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#2870d4]">
+                  GDZIE? · Sprawdź, jak dojedziecie
+                </span>
+                <button
+                  type="button"
+                  id="clearTargetDestBtn"
+                  onclick="clearCustomPinnedSpot()"
+                  class="hidden text-[10px] font-bold uppercase text-rose-400 hover:text-rose-300"
+                >
+                  Wyczyść ✕
+                </button>
+              </div>
+              <p class="text-[11px] text-zinc-300 leading-snug">
+                Macie już konkretny lokal lub adres na oku? Wpisz go tutaj lub kliknij dowolny punkt na mapie, aby obliczyć dojazd dla wszystkich uczestników.
+              </p>
+              <div class="flex gap-1.5">
+                <input
+                  id="targetDestinationInput"
+                  type="text"
+                  placeholder="Wpisz adres lub nazwę miejsca w Warszawie..."
+                  onkeydown="if(event.key==='Enter'){ event.preventDefault(); checkSpecificDestination(); }"
+                  class="flex-1 text-xs font-medium px-3 py-2 border border-zinc-600 bg-zinc-900 text-white placeholder-zinc-400 focus:outline-none focus:border-[#2870d4]"
+                />
+                <button
+                  type="button"
+                  onclick="checkSpecificDestination()"
+                  class="px-3 py-2 bg-[#2870d4] hover:bg-[#1f457a] text-white text-xs font-bold uppercase shrink-0"
+                >
+                  Sprawdź
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. WYNIKI (oraz karta wybranego punktu na górze) -->
+        <div class="space-y-3 pt-3 border-t border-zinc-700">
+          <!-- Karta wybranego punktu / miejsca bezpośrednio nad listą wyników (identyczny układ jak wyniki) -->
+          <div id="customSpotCard" onclick="selectCustomSpotCard()" class="hidden px-3.5 border cursor-pointer transition border-[#2870d4] bg-zinc-800 ring-1 ring-[#2870d4]">
+            <div class="flex items-center justify-between gap-2 py-3">
+              <div class="space-y-1 min-w-0 flex-1">
+                <span class="inline-block text-[10px] font-black uppercase tracking-wider px-2 py-0.5 bg-[#8e7cc3] text-white">TWOJE ZNALEZISKO</span>
+                <div class="flex items-center flex-wrap gap-x-1.5 gap-y-0.5 leading-tight">
+                  <h3 id="customSpotTitle" class="font-bold text-sm text-white leading-tight">Wybrany punkt na mapie</h3>
+                  <span id="customSpotRating" class="text-xs font-normal text-zinc-300 leading-tight"></span>
+                </div>
+                <p id="customSpotAddress" class="text-[11px] text-white"></p>
+              </div>
+              <div id="customSpotVoteBtnWrap" class="shrink-0 inline-flex items-center" onclick="event.stopPropagation()"></div>
+            </div>
+            <div id="customSpotLinks" class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 border-t border-zinc-700 text-[11px] leading-none"></div>
+            <div class="py-2.5 border-t border-zinc-700 flex flex-col justify-center gap-1.5">
+              <div id="customSpotTimesList" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] leading-tight"></div>
+              <div class="flex items-center justify-between gap-2 text-[11px] text-zinc-300 leading-tight">
+                <span id="customSpotSpread"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">
+              Wyniki (<span id="resultsCount">0</span>)
+            </span>
+            <span id="rankingBadge" class="text-[11px] font-bold text-[#2870d4]">
+              TOP 10 w dzielnicach
+            </span>
+          </div>
+          <div id="resultsList" class="space-y-2.5 pb-6"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRAWA STRONA: MAPA GOOGLE -->
+    <div id="rightMapPanel" class="hidden lg:block flex-1 h-full relative bg-zinc-800">
+      <div id="map"></div>
+      <div id="mapLoadingSpinner" class="hidden pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-zinc-950/25">
+        <div class="w-10 h-10 border-4 border-[#2870d4]/30 border-t-[#2870d4] rounded-full animate-spin shadow-xl"></div>
+      </div>
+      <div id="zoomBadge" class="hidden absolute bottom-6 left-3 z-20 px-2.5 py-1 bg-zinc-900/90 border border-zinc-700 text-[11px] font-bold text-zinc-300">
+        Zoom: 13
+      </div>
+
+      <!-- Baner trybu klikania na mapie -->
+      <div id="mapBanner" class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-30 bg-[#2870d4] text-white px-4 py-2 text-xs font-bold uppercase tracking-wider shadow-xl border border-[#2870d4]">
+        Kliknij dowolne miejsce na mapie Google, aby ustawić punkt startowy
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL GŁOSOWANIA TOP 3 -->
+  <div id="voteModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-zinc-800 border border-zinc-600 max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black tracking-wide text-white">Może spotkamy się tutaj?</h3>
+        <button type="button" onclick="closeVoteModal()" class="text-zinc-300 hover:text-white font-bold">✕</button>
+      </div>
+      <p id="voteModalSubtitle" class="text-xs text-zinc-300 leading-relaxed"></p>
+      <div id="voteCandidatesList" class="space-y-2 max-h-72 overflow-y-auto"></div>
+      <button type="button" onclick="copyShareSummary()" class="w-full py-2.5 bg-[#2870d4] hover:bg-[#1f457a] text-white text-xs font-bold uppercase tracking-wider">
+        skopiuj
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Proste, jednokolorowe ikony SVG (stroke="currentColor")
+    const MONO_ICONS = {
+      drinks: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h8"/><path d="M12 12v10"/><path d="M5 3h14l-7 9-7-9z"/></svg>`,
+      food: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>`,
+      coffee: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/></svg>`,
+
+      active: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="12" x2="22" y2="12"/><rect x="4" y="7" width="2.5" height="10" rx="0.5"/><rect x="17.5" y="7" width="2.5" height="10" rx="0.5"/><line x1="2" y1="9" x2="2" y2="15"/><line x1="22" y1="9" x2="22" y2="15"/></svg>`,
+      relax: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-1.5 2.5-3 4-3 6a3 3 0 0 0 6 0c0-2-1.5-3.5-3-6z"/><path d="M5 14c-1 1.5-2 2.5-2 4a2 2 0 0 0 4 0c0-1.5-1-2.5-2-4z"/><path d="M19 14c-1 1.5-2 2.5-2 4a2 2 0 0 0 4 0c0-1.5-1-2.5-2-4z"/></svg>`,
+      custom: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8.1 7.2a4.1 4.1 0 0 1 7.8 1.5c0 2.7-3.9 3.6-3.9 6.3"/><line x1="12" y1="19.8" x2="12.01" y2="19.8"/></svg>`,
+    };
+
+    const CATEGORIES = [
+      { id: 'drinks', label: 'Drineczki', googleType: 'bar', query: 'piwo wino drinki bar pub -sklep Warszawa' },
+      { id: 'food', label: 'Jedzenie', googleType: 'restaurant', query: 'restauracja bistro ramen sushi Warszawa' },
+      { id: 'coffee', label: 'Kawka', googleType: 'cafe', query: 'specialty coffee kawiarnia cukiernia Warszawa' },
+      { id: 'active', label: 'Aktywności', googleType: 'gym', query: 'siłownia basen padel ścianka wspinaczkowa Warszawa' },
+      { id: 'relax', label: 'Relaks', googleType: 'spa', query: 'sauna spa termy masaż relaks Warszawa' },
+      { id: 'custom', label: 'Własne', googleType: null, query: '' },
+    ];
+
+    // Baza lokali w Warszawie (z wyraźnym przypisaniem do dzielnic i kategorii)
+    const WARSAW_PLACES = [
+      // DRINECZKI (bary, koktajle, wino — bez saun!)
+      { id: 'd1', name: 'Weles Bar', cat: 'drinks', tags: ['drinki', 'koktajle', 'bar'], district: 'Śródmieście', address: 'Nowogrodzka 11, Warszawa', phone: '+48 790 220 111', website: 'https://www.facebook.com/welesbar', lat: 52.2286, lng: 21.0145, rating: 4.8, reviews: 1420, price: '$$$', open: [18, 2] },
+      { id: 'd2', name: 'Pardon, To Tu', cat: 'drinks', tags: ['drinki', 'bar', 'muzyka'], district: 'Mokotów', address: 'Aleja Armii Ludowej 14, Warszawa', phone: '+48 22 621 31 38', website: 'https://pardontotu.pl', lat: 52.2175, lng: 21.0155, rating: 4.8, reviews: 980, price: '$$', open: [16, 1] },
+      { id: 'd3', name: 'Nocny Market — Strefa Barów', cat: 'drinks', tags: ['drinki', 'bar', 'piwo'], district: 'Wola', address: 'Towarowa 3, Warszawa', phone: '+48 500 120 300', website: 'https://www.instagram.com/nocnymarket', lat: 52.2255, lng: 20.9885, rating: 4.6, reviews: 3100, price: '$$', open: [17, 1] },
+      { id: 'd4', name: 'Kufle i Kapsle Powiśle', cat: 'drinks', tags: ['piwo', 'kraft', 'drinki', 'pub'], district: 'Powiśle', address: 'Solec 18, Warszawa', phone: '+48 535 882 910', website: 'https://kufleikapsle.pl', lat: 52.2315, lng: 21.0332, rating: 4.7, reviews: 510, price: '$$', open: [15, 1] },
+      { id: 'd5', name: 'Bazar Kocha — Wine & Cocktails', cat: 'drinks', tags: ['wino', 'drinki', 'bar'], district: 'Saska Kępa', address: 'Francuska 14, Warszawa', phone: '+48 22 616 04 34', website: 'https://bazarkocha.pl', lat: 52.2335, lng: 21.0535, rating: 4.8, reviews: 340, price: '$$$', open: [16, 23] },
+      { id: 'd6', name: 'Bursztynowa Bistro & Bar', cat: 'drinks', tags: ['drinki', 'wino', 'bar'], district: 'Wilanów', address: 'Franciszka Klimczaka 1, Warszawa', phone: '+48 22 251 77 88', website: 'https://bursztynowabistro.pl', lat: 52.1625, lng: 21.0745, rating: 4.6, reviews: 290, price: '$$', open: [12, 23] },
+      { id: 'd7', name: 'Pub pod Baryłką Wawer', cat: 'drinks', tags: ['piwo', 'drinki', 'pub'], district: 'Wawer', address: 'Patriotów 170, Warszawa', phone: '+48 22 872 19 40', website: 'https://www.google.com/maps/search/?api=1&query=Pub+pod+Barylka+Wawer', lat: 52.1815, lng: 21.1785, rating: 4.5, reviews: 210, price: '$', open: [15, 23] },
+      { id: 'd8', name: 'Klubokawiarnia Żoliborz Bar', cat: 'drinks', tags: ['drinki', 'wino', 'bar'], district: 'Żoliborz', address: 'Plac Wilsona 2, Warszawa', phone: '+48 22 839 10 20', website: 'https://www.google.com/maps', lat: 52.2692, lng: 20.9852, rating: 4.7, reviews: 440, price: '$$', open: [15, 24] },
+      { id: 'd9', name: 'Praski Bar Rzemieślniczy', cat: 'drinks', tags: ['drinki', 'piwo', 'bar'], district: 'Praga-Północ', address: 'Ząbkowska 12, Warszawa', phone: '+48 22 619 30 40', website: 'https://www.google.com/maps', lat: 52.2542, lng: 21.0442, rating: 4.6, reviews: 620, price: '$$', open: [16, 24] },
+      { id: 'd10', name: 'Ursynowski Cocktail Bar', cat: 'drinks', tags: ['drinki', 'koktajle', 'bar'], district: 'Ursynów', address: 'Aleja KEN 85, Warszawa', phone: '+48 22 644 11 22', website: 'https://www.google.com/maps', lat: 52.1562, lng: 21.0348, rating: 4.5, reviews: 310, price: '$$', open: [16, 23] },
+      { id: 'd11', name: 'Bielański Pub & Cocktails', cat: 'drinks', tags: ['drinki', 'piwo', 'pub'], district: 'Bielany', address: 'Kasprowicza 62, Warszawa', phone: '+48 22 834 55 66', website: 'https://www.google.com/maps', lat: 52.2755, lng: 20.9615, rating: 4.4, reviews: 270, price: '$', open: [16, 23] },
+
+      // JEDZENIE (śniadaniownie + restauracje)
+      { id: 'f1', name: 'Bibenda', cat: 'food', tags: ['jedzenie', 'obiad', 'kolacja', 'polska'], district: 'Śródmieście', address: 'Nowogrodzka 10, Warszawa', phone: '+48 22 505 67 60', website: 'https://bibenda.pl', lat: 52.2288, lng: 21.0152, rating: 4.7, reviews: 2800, price: '$$', open: [12, 23] },
+      { id: 'f2', name: 'Uki Uki Ramen', cat: 'food', tags: ['jedzenie', 'ramen', 'obiad'], district: 'Śródmieście', address: 'Krucza 23/31, Warszawa', phone: '+48 22 628 11 44', website: 'https://ukiuki.pl', lat: 52.2275, lng: 21.0168, rating: 4.8, reviews: 4500, price: '$$', open: [12, 22] },
+      { id: 'f3', name: 'Yatta Ramen Postępu', cat: 'food', tags: ['jedzenie', 'ramen', 'obiad'], district: 'Mokotów', address: 'Postępu 5, Warszawa', phone: '+48 577 889 120', website: 'https://yattaramen.pl', lat: 52.1810, lng: 20.9965, rating: 4.7, reviews: 610, price: '$$', open: [12, 21] },
+      { id: 'f4', name: 'Trattoria Rucola Wilanów', cat: 'food', tags: ['jedzenie', 'włoska', 'pizza', 'obiad'], district: 'Wilanów', address: 'Franciszka Klimczaka 1, Warszawa', phone: '+48 22 251 89 00', website: 'https://trattoriarucola.pl', lat: 52.1632, lng: 21.0762, rating: 4.6, reviews: 1350, price: '$$', open: [12, 22] },
+      { id: 'f5', name: 'Kuchnia Otwarta Gocław', cat: 'food', tags: ['jedzenie', 'obiad', 'kolacja'], district: 'Gocław', address: 'Fieldorfa 10, Warszawa', phone: '+48 22 400 22 33', website: 'https://kuchniaotwarta.com', lat: 52.2245, lng: 21.0885, rating: 4.7, reviews: 480, price: '$$', open: [12, 22] },
+      { id: 'f6', name: 'Bistro La Nonna Wawer', cat: 'food', tags: ['jedzenie', 'włoska', 'pasta', 'obiad'], district: 'Wawer', address: 'Zwoleńska 81, Warszawa', phone: '+48 512 908 776', website: 'https://lanonnawawer.pl', lat: 52.2035, lng: 21.1745, rating: 4.8, reviews: 390, price: '$$', open: [12, 22] },
+      { id: 'f7', name: 'Sakana Sushi Żoliborz', cat: 'food', tags: ['jedzenie', 'sushi', 'obiad'], district: 'Żoliborz', address: 'Rydygiera 13, Warszawa', phone: '+48 22 839 15 15', website: 'https://sakanasushi.pl', lat: 52.2575, lng: 20.9785, rating: 4.7, reviews: 410, price: '$$$', open: [12, 22] },
+      { id: 'f8', name: 'Bułkę przez Bibułkę', cat: 'food', tags: ['jedzenie', 'śniadanie', 'bajgle'], district: 'Wola', address: 'Towarowa 22, Warszawa', phone: '+48 22 692 48 00', website: 'https://bulkeprzezbibulke.pl', lat: 52.2315, lng: 20.9925, rating: 4.6, reviews: 3900, price: '$$', open: [7, 21] },
+      { id: 'f9', name: 'Bistro Saska Kępa', cat: 'food', tags: ['jedzenie', 'śniadanie', 'obiad'], district: 'Saska Kępa', address: 'Francuska 28, Warszawa', phone: '+48 22 617 11 00', website: 'https://www.google.com/maps', lat: 52.2320, lng: 21.0565, rating: 4.7, reviews: 720, price: '$$', open: [8, 22] },
+      { id: 'f10', name: 'Ursynowska Śniadaniownia & Bistro', cat: 'food', tags: ['jedzenie', 'śniadanie', 'obiad'], district: 'Ursynów', address: 'Komisji Edukacji Narodowej 95, Warszawa', phone: '+48 22 643 19 19', website: 'https://www.google.com/maps', lat: 52.1515, lng: 21.0365, rating: 4.6, reviews: 540, price: '$$', open: [8, 21] },
+
+      // KAWKA
+      { id: 'c1', name: 'Relaks Kawiarnia', cat: 'coffee', tags: ['kawka', 'kawa', 'specialty'], district: 'Mokotów', address: 'Puławska 48, Warszawa', phone: '+48 22 403 18 55', website: 'https://relakskawiarnia.pl', lat: 52.2078, lng: 21.0215, rating: 4.8, reviews: 1120, price: '$$', open: [8, 20] },
+      { id: 'c2', name: 'Baken — Kawiarnia & Piekarnia', cat: 'coffee', tags: ['kawka', 'kawa', 'ciasto'], district: 'Śródmieście', address: 'Żurawia 6/12, Warszawa', phone: '+48 572 340 112', website: 'https://www.instagram.com/baken.warszawa', lat: 52.2298, lng: 21.0188, rating: 4.8, reviews: 520, price: '$$', open: [8, 18] },
+      { id: 'c3', name: 'Prochownia Żoliborz', cat: 'coffee', tags: ['kawka', 'kawa', 'ogródek'], district: 'Żoliborz', address: 'Czarnieckiego 51, Warszawa', phone: '+48 531 992 100', website: 'https://www.facebook.com/prochowniazoliborz', lat: 52.2665, lng: 20.9925, rating: 4.7, reviews: 1850, price: '$$', open: [9, 22] },
+      { id: 'c4', name: 'Słodki Słony Wilanów', cat: 'coffee', tags: ['kawka', 'kawa', 'ciasto'], district: 'Wilanów', address: 'Sarmacka 10, Warszawa', phone: '+48 22 651 60 60', website: 'https://slodkislony.pl', lat: 52.1605, lng: 21.0785, rating: 4.6, reviews: 360, price: '$$', open: [8, 20] },
+      { id: 'c5', name: 'Caffe Międzylesie', cat: 'coffee', tags: ['kawka', 'kawa', 'ciasto'], district: 'Wawer', address: 'Żegańska 22, Warszawa', phone: '+48 22 615 44 10', website: 'https://www.facebook.com/caffemiedzylesie', lat: 52.1995, lng: 21.1925, rating: 4.7, reviews: 240, price: '$', open: [8, 19] },
+      { id: 'c6', name: 'Kawa na Woli', cat: 'coffee', tags: ['kawka', 'kawa', 'specialty'], district: 'Wola', address: 'Górczewska 17C, Warszawa', phone: '+48 22 620 40 50', website: 'https://www.google.com/maps', lat: 52.2386, lng: 20.9648, rating: 4.7, reviews: 610, price: '$$', open: [8, 20] },
+      { id: 'c7', name: 'Kawiarnia Saska', cat: 'coffee', tags: ['kawka', 'kawa'], district: 'Saska Kępa', address: 'Francuska 19, Warszawa', phone: '+48 22 617 88 99', website: 'https://www.google.com/maps', lat: 52.2330, lng: 21.0545, rating: 4.7, reviews: 490, price: '$$', open: [8, 21] },
+
+      // TAŃCE
+      { id: 't1', name: 'Niebo Klub', cat: 'dance', tags: ['tańce', 'klub'], district: 'Śródmieście', address: 'Nowy Świat 21, Warszawa', phone: '+48 533 345 120', website: 'https://klubniebo.pl', lat: 52.2325, lng: 21.0185, rating: 4.5, reviews: 1650, price: '$$', open: [21, 5] },
+      { id: 't2', name: 'Jasna 1', cat: 'dance', tags: ['tańce', 'klub', 'techno'], district: 'Śródmieście', address: 'Jasna 1, Warszawa', phone: '+48 22 827 00 11', website: 'https://jasna1.com', lat: 52.2355, lng: 21.0112, rating: 4.6, reviews: 920, price: '$$', open: [23, 7] },
+      { id: 't3', name: 'Praga Centrum', cat: 'dance', tags: ['tańce', 'klub'], district: 'Praga-Północ', address: 'Szwedzka 2/4, Warszawa', phone: '+48 518 776 300', website: 'https://pragacentrum.pl', lat: 52.2615, lng: 21.0455, rating: 4.6, reviews: 1100, price: '$$', open: [20, 5] },
+      { id: 't4', name: 'Hydrozagadka', cat: 'dance', tags: ['tańce', 'klub', 'muzyka'], district: 'Praga-Północ', address: '11 Listopada 22, Warszawa', phone: '+48 509 441 820', website: 'https://hydrozagadka.waw.pl', lat: 52.2588, lng: 21.0365, rating: 4.7, reviews: 1450, price: '$$', open: [20, 4] },
+      { id: 't5', name: 'Luzztro', cat: 'dance', tags: ['tańce', 'klub'], district: 'Śródmieście', address: 'Mazowiecka 9, Warszawa', phone: '+48 22 826 00 00', website: 'https://luzztro.pl', lat: 52.2358, lng: 21.0124, rating: 4.3, reviews: 1280, price: '$$', open: [21, 5] },
+      { id: 't6', name: 'Skwer / Smolna', cat: 'dance', tags: ['tańce', 'klub', 'elektronika'], district: 'Śródmieście', address: 'Smolna 38, Warszawa', phone: '+48 501 220 440', website: 'https://smolna38.com', lat: 52.2328, lng: 21.0235, rating: 4.5, reviews: 1520, price: '$$$', open: [23, 8] },
+      { id: 't7', name: 'Sen Klub', cat: 'dance', tags: ['tańce', 'klub', 'koktajle'], district: 'Śródmieście', address: 'Wioślarska 6, Warszawa', phone: '+48 600 400 200', website: 'https://senclub.pl', lat: 52.2339, lng: 21.0338, rating: 4.2, reviews: 940, price: '$$$', open: [22, 5] },
+
+      // AKTYWNOŚCI (obiekty sportowe, siłownie, baseny, ścianki wspinaczkowe)
+      { id: 'a1', name: 'Murall — Ścianka Wspinaczkowa', cat: 'active', tags: ['aktywności', 'wspinaczka', 'ścianka', 'sport'], district: 'Wola', address: 'Krakowiaków 80, Warszawa', phone: '+48 22 412 88 99', website: 'https://murall.pl', lat: 52.1945, lng: 20.9525, rating: 4.8, reviews: 1320, price: '$$', open: [7, 23] },
+      { id: 'a2', name: 'Padel Warszawa Wilanów', cat: 'active', tags: ['aktywności', 'padel', 'tenis', 'sport'], district: 'Wilanów', address: 'Zawady 24, Warszawa', phone: '+48 530 900 411', website: 'https://padelwarszawa.pl', lat: 52.1685, lng: 21.1045, rating: 4.8, reviews: 310, price: '$$$', open: [7, 23] },
+      { id: 'a3', name: 'Wodny Park Warszawianka — Basen i Sport', cat: 'active', tags: ['aktywności', 'basen', 'pływalnia', 'sport'], district: 'Mokotów', address: 'Merliniego 4, Warszawa', phone: '+48 22 854 01 30', website: 'https://wodnypark.com.pl', lat: 52.1955, lng: 21.0265, rating: 4.5, reviews: 3400, price: '$$', open: [6, 22] },
+      { id: 'a4', name: 'CRS Bielany — Basen i Siłownia', cat: 'active', tags: ['aktywności', 'basen', 'siłownia', 'sport'], district: 'Bielany', address: 'Lindego 20, Warszawa', phone: '+48 22 835 00 08', website: 'https://bielany.um.warszawa.pl', lat: 52.2865, lng: 20.9465, rating: 4.5, reviews: 1120, price: '$', open: [6, 22] },
+      { id: 'a5', name: 'OSiR Wawer — Pływalnia i Hala', cat: 'active', tags: ['aktywności', 'basen', 'sport', 'wawer'], district: 'Wawer', address: 'V Poprzeczna 22, Warszawa', phone: '+48 22 443 01 00', website: 'https://osir-wawer.warszawa.pl', lat: 52.2085, lng: 21.1645, rating: 4.4, reviews: 890, price: '$', open: [6, 22] },
+      { id: 'a6', name: 'Zdrofit Kabaty — Siłownia i Fitness', cat: 'active', tags: ['aktywności', 'siłownia', 'fitness', 'ursynów'], district: 'Ursynów', address: 'Wąwozowa 18, Warszawa', phone: '+48 22 419 20 30', website: 'https://zdrofit.pl', lat: 52.1325, lng: 21.0645, rating: 4.3, reviews: 470, price: '$$', open: [6, 23] },
+      { id: 'a7', name: 'Pływalnia Wodnik Gocław', cat: 'active', tags: ['aktywności', 'basen', 'pływalnia', 'gocław'], district: 'Gocław', address: 'Abrahama 10, Warszawa', phone: '+48 22 277 60 00', website: 'https://osir.waw.pl', lat: 52.2265, lng: 21.0935, rating: 4.3, reviews: 610, price: '$', open: [6, 22] },
+
+      // RELAKS (sauny, gokarty, kino itd.)
+      { id: 'x1', name: 'Sauna Wisła (Port Czerniakowski)', cat: 'relax', tags: ['relaks', 'sauna', 'saunarium', 'bania'], district: 'Śródmieście', address: 'Zaruskiego 6, Warszawa', phone: '+48 537 880 123', website: 'https://saunawisla.pl', lat: 52.2225, lng: 21.0425, rating: 4.9, reviews: 620, price: '$$', open: [7, 23] },
+      { id: 'x2', name: 'Sauna Studio Mokotów', cat: 'relax', tags: ['relaks', 'sauna', 'saunarium'], district: 'Mokotów', address: 'Woronicza 31, Warszawa', phone: '+48 501 234 987', website: 'https://saunastudio.pl', lat: 52.1865, lng: 21.0035, rating: 4.8, reviews: 280, price: '$$', open: [10, 22] },
+      { id: 'x3', name: 'Kino Luna / Muranów', cat: 'relax', tags: ['relaks', 'kino', 'film'], district: 'Śródmieście', address: 'Marszałkowska 28, Warszawa', phone: '+48 22 621 76 11', website: 'https://www.google.com/maps', lat: 52.2215, lng: 21.0165, rating: 4.7, reviews: 2100, price: '$$', open: [10, 23] },
+      { id: 'x4', name: 'Gokarty Monza / Karting Warszawa', cat: 'relax', tags: ['relaks', 'gokarty', 'karting'], district: 'Wola', address: 'Połczyńska 115, Warszawa', phone: '+48 22 572 90 00', website: 'https://www.google.com/maps', lat: 52.2145, lng: 20.9185, rating: 4.6, reviews: 1450, price: '$$$', open: [11, 22] },
+      { id: 'x5', name: 'Sauna Parkowa', cat: 'relax', tags: ['relaks', 'sauna', 'spa'], district: 'Mokotów', address: 'Puławska 113, Warszawa', phone: '+48 504 662 190', website: 'https://saunaparkowa.pl', lat: 52.1935, lng: 21.0235, rating: 4.7, reviews: 195, price: '$$', open: [11, 22] },
+      { id: 'x6', name: 'DoubleTree Spa & Sauna Wawer', cat: 'relax', tags: ['relaks', 'sauna', 'spa', 'wawer'], district: 'Wawer', address: 'Skalnicowa 21, Warszawa', phone: '+48 22 278 00 00', website: 'https://www.hilton.com', lat: 52.1855, lng: 21.1325, rating: 4.6, reviews: 780, price: '$$$', open: [8, 22] },
+      { id: 'x7', name: 'Kino Cinema City Mokotów', cat: 'relax', tags: ['relaks', 'kino', 'film'], district: 'Mokotów', address: 'Wołoska 12, Warszawa', phone: '+48 22 541 20 00', website: 'https://www.cinema-city.pl', lat: 52.1815, lng: 21.0035, rating: 4.5, reviews: 3800, price: '$$', open: [10, 23] },
+    ];
+
+    const WARSAW_ADDRESSES = [
+      { label: 'Mokotów — Puławska 48', lat: 52.2078, lng: 21.0215 },
+      { label: 'Ursynów — Aleja KEN 85 (Metro Stokłosy)', lat: 52.1562, lng: 21.0348 },
+      { label: 'Gocławek — Grochowska 50 / Rondo Wiatraczna', lat: 52.2442, lng: 21.0845 },
+      { label: 'Radość — Patriotów 210 (PKP Radość)', lat: 52.1785, lng: 21.1832 },
+      { label: 'Śródmieście — Centrum / Patelnia', lat: 52.2302, lng: 21.0108 },
+      { label: 'Wilanów — Klimczaka 1', lat: 52.1628, lng: 21.0752 },
+      { label: 'Saska Kępa — Francuska 14', lat: 52.2335, lng: 21.0535 },
+      { label: 'Żoliborz — Plac Wilsona', lat: 52.2692, lng: 20.9852 },
+      { label: 'Wola — Rondo Daszyńskiego', lat: 52.2302, lng: 20.9842 },
+      { label: 'Praga — Dworzec Wileński', lat: 52.2545, lng: 21.0355 },
+      { label: 'Wesoła — Trakt Brzeski 52', lat: 52.2236, lng: 21.2292 },
+      { label: 'Bielany — Metro Młociny', lat: 52.2905, lng: 20.9295 },
+    ];
+
+    const MODES = [
+      { id: 'TRANSIT', icon: '🚆', label: 'Komunikacja', speedKmh: 24, baseMin: 6 },
+      { id: 'DRIVING', icon: '🚗', label: 'Auto', speedKmh: 34, baseMin: 4 },
+      { id: 'BICYCLING', icon: '🚲', label: 'Rower', speedKmh: 17, baseMin: 2 },
+      { id: 'WALKING', icon: '🚶', label: 'Pieszo', speedKmh: 5, baseMin: 0 },
+    ];
+
+    const RATING_STEPS = [
+      { value: 0, label: 'Wszystkie' },
+      { value: 3.0, label: '3.0+' },
+      { value: 3.5, label: '3.5+' },
+      { value: 4.0, label: '4.0+' },
+      { value: 4.5, label: '4.5+' },
+    ];
+
+    let TRAVEL_LIMIT_STEPS = [
+      { value: 0, label: 'Bez limitu' },
+      { value: 20, label: 'do 20 min' },
+      { value: 30, label: 'do 30 min' },
+      { value: 40, label: 'do 40 min' },
+    ];
+
+    const DARK_GRAY_GOOGLE_MAP_STYLES = [
+      { elementType: 'geometry', stylers: [{ color: '#23262c' }] }, // Kuroi
+      { elementType: 'labels.text.stroke', stylers: [{ color: '#181a1f' }] }, // Sumi-iro
+      { elementType: 'labels.text.fill', stylers: [{ color: '#858b96' }] }, // Kashizumi
+      { featureType: 'administrative.locality', elementType: 'labels.text.fill', stylers: [{ color: '#f2f3f5' }] }, // Gofun-iro
+      { featureType: 'administrative.neighborhood', elementType: 'labels.text.fill', stylers: [{ color: '#c2c6ce' }] }, // Usugumo
+      { featureType: 'poi', elementType: 'geometry', stylers: [{ color: '#282c33' }] },
+      { featureType: 'poi', elementType: 'labels.text.fill', stylers: [{ color: '#858b96' }] },
+      { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#263b32' }] }, // Tokiwa
+      { featureType: 'poi.park', elementType: 'labels.text.fill', stylers: [{ color: '#6bb39b' }] },
+      { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#3b4048' }] }, // Shinobu
+      { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#181a1f' }] },
+      { featureType: 'road.arterial', elementType: 'geometry', stylers: [{ color: '#474d57' }] },
+      { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#545b66' }] },
+      { featureType: 'road.highway', elementType: 'geometry.stroke', stylers: [{ color: '#2b2f36' }] },
+      { featureType: 'road.highway', elementType: 'labels.text.fill', stylers: [{ color: '#f2f3f5' }] },
+      { featureType: 'transit', elementType: 'geometry', stylers: [{ color: '#2b3240' }] },
+      { featureType: 'transit.station', elementType: 'labels.text.fill', stylers: [{ color: '#2870d4' }] },
+      { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#1d2836' }] }, // Kachi-iro
+      { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#6b8099' }] },
+    ];
+
+    // Komiksowa chmurka wybuchu (12-ramienny wybuch z nieregularnymi promieniami)
+    const COMIC_BURST_PATH =
+      'M 0,-21 L 4.5,-13.5 L 13.5,-18.5 L 12,-9.5 L 21.5,-10 L 14.5,-2.5 L 22,5.5 L 13,7 L 15.5,16.5 L 6.5,12.5 L 2.5,21 L -3,13 L -11.5,19 L -10.5,9.5 L -20.5,11 L -14,3 L -22,-4.5 L -12.5,-7 L -15,-16.5 L -6,-12.5 Z';
+
+    // Wklej swój klucz Google Maps API (lub zostaw pusty dla trybu demo):
+    const GOOGLE_MAPS_API_KEY = 'AIzaSyCF1uPpPKUgvcM-8WAn27XvXJB2JXugoy0';
+
+    let state = {
+      apiKey: GOOGLE_MAPS_API_KEY,
+      googleReady: false,
+      category: 'drinks',
+      customQuery: '',
+      minRating: 0,
+      maxTravelMinutes: 0,
+      participants: [
+        { id: 'p_init_1', name: 'Osoba 1', address: 'Mokotów — Puławska 48', lat: 52.2078, lng: 21.0215, mode: 'TRANSIT' },
+        { id: 'p_init_2', name: 'Osoba 2', address: 'Ursynów — Aleja KEN 85 (Metro Stokłosy)', lat: 52.1562, lng: 21.0348, mode: 'TRANSIT' },
+      ],
+      selectedSpotId: null,
+      pickingMapForId: null,
+      pickingCustomSpot: false,
+      customPinnedSpot: null,
+      voteIds: [],
+      justAddedVoteId: null,
+      voteFlashState: {},
+      customVotePlaces: {},
+      livePlaces: [],
+      liveCacheKey: '',
+      dataSourceNotice: '',
+      displayLimit: 10,
+      allRankedPlaces: [],
+    };
+
+    let gMap = null;
+    let gMarkers = [];
+    let gPolylines = [];
+    let gInfoWindow = null;
+    let gPlacesService = null;
+    let gDirectionsService = null;
+    let routeRenderToken = 0;
+    let boundsRefreshTimer = null;
+    let ignoreNextBoundsChange = false;
+    let viewportSearchEnabled = true;
+
+    // Harmonijna paleta kolorów tras dla poszczególnych osób (dopasowana do ciemnej mapy i niebieskiego #2870d4)
+    const PERSON_ROUTE_COLORS = [
+      '#3898ec', // 1: Sky Blue
+      '#4ade80', // 2: Bright Green (odróżniony od 6)
+      '#f472b6', // 3: Clear Rose Pink
+      '#c084fc', // 4: Bright Orchid Lilac
+      '#f97316', // 5: Vivid Orange
+      '#facc15', // 6: Bright Yellow (odróżniony od 2)
+      '#ef4444', // 7: Vivid Coral Red
+      '#6366f1', // 8: Deep Indigo Blue
+    ];
+
+    // Biały krzyżyk (X) jako znacznik osoby
+    const WHITE_X_PATH =
+      'M -9,-6 L -6,-9 L 0,-3 L 6,-9 L 9,-6 L 3,0 L 9,6 L 6,9 L 0,3 L -6,9 L -9,6 L -3,0 Z';
+
+    function hydrateWelcomeIcons() {
+      Object.keys(MONO_ICONS).forEach((key) => {
+        const el = document.getElementById(`wIcon_${key}`);
+        if (el) el.innerHTML = MONO_ICONS[key];
+      });
+    }
+
+    function syncWelcomeDateTime() {
+      const wDay = document.getElementById('welcomeDaySelect');
+      const wTime = document.getElementById('welcomeTimeSelect');
+      const mDay = document.getElementById('daySelect');
+      const mTime = document.getElementById('timeSelect');
+      if (wDay && mDay) mDay.value = wDay.value;
+      if (wTime && mTime) mTime.value = wTime.value;
+    }
+
+    function syncMainDateTime() {
+      const wDay = document.getElementById('welcomeDaySelect');
+      const wTime = document.getElementById('welcomeTimeSelect');
+      const mDay = document.getElementById('daySelect');
+      const mTime = document.getElementById('timeSelect');
+      if (wDay && mDay) wDay.value = mDay.value;
+      if (wTime && mTime) wTime.value = mTime.value;
+      recalculate(false);
+    }
+
+    function loadGoogleMapsScript() {
+      if (!state.apiKey) {
+        return;
+      }
+      if (window.google && window.google.maps) {
+        initGoogleMap();
+        return;
+      }
+      if (document.getElementById('gmaps-script')) return;
+
+      const script = document.createElement('script');
+      script.id = 'gmaps-script';
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(state.apiKey)}&libraries=places&language=pl&region=PL&callback=initGoogleMap`;
+      script.async = true;
+      script.defer = true;
+      script.onerror = () => {
+        alert('Nie udało się załadować Google Maps API. Sprawdź poprawność klucza AIza...');
+      };
+      document.head.appendChild(script);
+    }
+
+    window.initGoogleMap = function () {
+      state.googleReady = true;
+      const overlay = document.getElementById('noApiOverlay');
+      if (overlay) overlay.classList.add('hidden');
+
+      gMap = new google.maps.Map(document.getElementById('map'), {
+        center: { lat: 52.2297, lng: 21.0122 },
+        zoom: 13,
+        styles: DARK_GRAY_GOOGLE_MAP_STYLES,
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: true,
+      });
+
+      gInfoWindow = new google.maps.InfoWindow();
+      gPlacesService = new google.maps.places.PlacesService(gMap);
+      gDirectionsService = new google.maps.DirectionsService();
+      const zb = document.getElementById('zoomBadge');
+      if (zb) {
+        zb.classList.remove('hidden');
+        gMap.addListener('zoom_changed', () => {
+          zb.textContent = 'Zoom: ' + gMap.getZoom();
+        });
+      }
+
+      gMap.addListener('click', (e) => {
+        if (state.pickingMapForId) {
+          if (e.placeId) e.stop();
+          const p = state.participants.find((x) => x.id === state.pickingMapForId);
+          if (p) {
+            p.lat = Number(e.latLng.lat().toFixed(5));
+            p.lng = Number(e.latLng.lng().toFixed(5));
+            p.address = `Punkt na mapie (${p.lat.toFixed(4)}, ${p.lng.toFixed(4)})`;
+          }
+          state.pickingMapForId = null;
+          document.getElementById('mapBanner').classList.add('hidden');
+          renderParticipants();
+          recalculate(true);
+          return;
+        }
+
+        if (state.pickingCustomSpot) {
+          if (e.placeId) e.stop();
+          const lat = Number(e.latLng.lat().toFixed(5));
+          const lng = Number(e.latLng.lng().toFixed(5));
+          state.pickingCustomSpot = false;
+          document.getElementById('mapBanner').classList.add('hidden');
+          const btn = document.getElementById('toggleCustomPinBtn');
+          if (btn) btn.classList.remove('bg-[#2870d4]', 'border-[#2870d4]');
+          setCustomPinnedSpot(lat, lng, e.placeId ? 'Wybrane miejsce z mapy' : null);
+          return;
+        }
+
+        // Kliknięcie w dowolną natywną wizytówkę POI Google Maps (np. Regeneracja, restauracja, bar)
+        if (e.placeId) {
+          e.stop();
+          const clickLat = Number(e.latLng.lat().toFixed(5));
+          const clickLng = Number(e.latLng.lng().toFixed(5));
+          const escAttr = (s) => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+          const escJs = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+          const renderPoiInfoWindow = (info) => {
+            const lat = info.lat ?? clickLat;
+            const lng = info.lng ?? clickLng;
+            const nameText = info.name || 'Wybrane miejsce';
+            const addrText = info.address || '';
+            const mapsLink = info.url || `https://www.google.com/maps/place/?q=place_id:${e.placeId}`;
+            if (gInfoWindow) gInfoWindow.close();
+            setCustomPinnedSpot(lat, lng, nameText, addrText, {
+              phone: info.phone || null,
+              website: info.website || null,
+              googleUrl: mapsLink,
+              placeId: e.placeId,
+              rating: typeof info.rating === 'number' ? info.rating : null,
+              reviews: typeof info.reviews === 'number' ? info.reviews : null,
+            });
+            requestAnimationFrame(() => {
+              const cardEl = document.getElementById('customSpotCard');
+              if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+          };
+
+          const resolvePoiName = async () => {
+            if (window.google?.maps?.places?.Place) {
+              try {
+                const placeObj = new google.maps.places.Place({ id: e.placeId });
+                await placeObj.fetchFields({
+                  fields: ['displayName', 'formattedAddress', 'location', 'rating', 'userRatingCount', 'nationalPhoneNumber', 'websiteURI', 'googleMapsURI'],
+                });
+                const loc = placeObj.location;
+                const dName = typeof placeObj.displayName === 'string' ? placeObj.displayName : placeObj.displayName?.text;
+                if (dName) {
+                  renderPoiInfoWindow({
+                    name: dName,
+                    address: placeObj.formattedAddress || '',
+                    rating: placeObj.rating,
+                    reviews: placeObj.userRatingCount,
+                    phone: placeObj.nationalPhoneNumber || '',
+                    website: placeObj.websiteURI || '',
+                    url: placeObj.googleMapsURI || '',
+                    lat: loc ? Number((typeof loc.lat === 'function' ? loc.lat() : loc.lat).toFixed(5)) : clickLat,
+                    lng: loc ? Number((typeof loc.lng === 'function' ? loc.lng() : loc.lng).toFixed(5)) : clickLng,
+                  });
+                  return;
+                }
+              } catch (err) {
+                console.warn('[Incontro] POI fetchFields fallback:', err);
+              }
+            }
+
+            if (gPlacesService) {
+              const legacyHit = await new Promise((resolve) => {
+                gPlacesService.getDetails(
+                  {
+                    placeId: e.placeId,
+                    fields: ['name', 'formatted_address', 'geometry', 'rating', 'user_ratings_total', 'formatted_phone_number', 'website', 'url'],
+                  },
+                  (place, status) => {
+                    if (status === google.maps.places.PlacesServiceStatus.OK && place && place.name) {
+                      const loc = place.geometry?.location;
+                      resolve({
+                        name: place.name,
+                        address: place.formatted_address || '',
+                        rating: place.rating,
+                        reviews: place.user_ratings_total,
+                        phone: place.formatted_phone_number || '',
+                        website: place.website || '',
+                        url: place.url || '',
+                        lat: loc ? Number(loc.lat().toFixed(5)) : clickLat,
+                        lng: loc ? Number(loc.lng().toFixed(5)) : clickLng,
+                      });
+                    } else {
+                      resolve(null);
+                    }
+                  }
+                );
+              });
+              if (legacyHit) {
+                renderPoiInfoWindow(legacyHit);
+                return;
+              }
+            }
+
+            const rev = await reverseGeocodePoiFallback(clickLat, clickLng);
+            renderPoiInfoWindow({
+              name: rev?.name || 'Wybrane miejsce',
+              address: rev?.address || `${clickLat.toFixed(4)}, ${clickLng.toFixed(4)}`,
+            });
+          };
+
+          resolvePoiName();
+          return;
+        }
+
+        // Kliknięcie w dowolny pusty punkt na mapie — otwiera ciemną wizytówkę z przyciskiem "Sprawdź czas dojazdu dla wszystkich"
+        const lat = Number(e.latLng.lat().toFixed(5));
+        const lng = Number(e.latLng.lng().toFixed(5));
+        gInfoWindow.setContent(`
+          <div style="background:#18181b;color:#f4f4f5;padding:16px 34px 14px 14px;font-family:Lato,sans-serif;min-width:225px;">
+            <div style="font-weight:900;font-size:13px;margin-bottom:4px;color:#ffffff;">Punkt na mapie</div>
+            <div style="font-size:11px;color:#a1a1aa;margin-bottom:10px;">${lat.toFixed(4)}, ${lng.toFixed(4)}</div>
+            <button
+              type="button"
+              onclick="setCustomPinnedSpot(${lat}, ${lng}, 'Wybrany punkt na mapie')"
+              style="width:100%;padding:8px 10px;background:#2870d4;color:#ffffff;border:1px solid #2870d4;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:0.04em;cursor:pointer;"
+            >
+              📍 Sprawdź czas dojazdu dla wszystkich
+            </button>
+          </div>
+        `);
+        gInfoWindow.setPosition(e.latLng);
+        gInfoWindow.open(gMap);
+      });
+
+      gMap.addListener('idle', () => {
+        if (!viewportSearchEnabled || state.participants.length > 0 || state.customPinnedSpot) return;
+        clearTimeout(boundsRefreshTimer);
+        boundsRefreshTimer = setTimeout(() => {
+          if (state.participants.length > 0 || state.customPinnedSpot) return;
+          const b = gMap.getBounds();
+          if (!b) return;
+          const c = b.getCenter();
+          const key = `${c.lat().toFixed(3)},${c.lng().toFixed(3)},${gMap.getZoom()}`;
+          if (window._lastIdleViewportKey === key) return;
+          window._lastIdleViewportKey = key;
+          console.log('[Incontro] idle refresh for viewport:', key);
+          recalculate(false, true);
+        }, 300);
+      });
+
+      renderParticipants();
+      recalculate(true);
+    };
+
+    globalThis.debugInspectPlace = window.debugInspectPlace = function (nameOrQuery = 'Bar Studio Warszawa') {
+      if (!state.googleReady || !gPlacesService) {
+        console.warn('Google Places nie jest jeszcze gotowe.');
+        return;
+      }
+      gPlacesService.textSearch({ query: nameOrQuery }, (results, status) => {
+        if (status === google.maps.places.PlacesServiceStatus.OK && results?.[0]) {
+          const top = results[0];
+          console.log('[Incontro debugInspectPlace]', {
+            name: top.name,
+            place_id: top.place_id,
+            types: top.types,
+            address: top.formatted_address,
+          });
+          gPlacesService.getDetails(
+            { placeId: top.place_id, fields: ['name', 'types', 'primary_type', 'formatted_address'] },
+            (details, st2) => {
+              if (st2 === google.maps.places.PlacesServiceStatus.OK && details) {
+                console.log('[Incontro getDetails]', details);
+              }
+            }
+          );
+        } else {
+          console.warn('Nie znaleziono:', nameOrQuery, status);
+        }
+      });
+    };
+
+    let addressSuggestTimer = null;
+    const addressSuggestCallbacks = {};
+
+    function hideAddressSuggest(boxId) {
+      const box = document.getElementById(boxId);
+      if (box) box.classList.add('hidden');
+    }
+
+    function selectAddressSuggestion(boxId, encodedVal) {
+      const val = decodeURIComponent(encodedVal);
+      hideAddressSuggest(boxId);
+      const cb = addressSuggestCallbacks[boxId];
+      if (typeof cb === 'function') cb(val);
+    }
+
+    function renderAddressSuggestBox(boxId, items) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      if (!items || items.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.innerHTML = items.slice(0, 6).map((item) => {
+        const label = typeof item === 'string' ? item : item.label;
+        const sub = typeof item === 'string' ? '' : (item.sub || '');
+        return `<button type="button" onmousedown="event.preventDefault(); selectAddressSuggestion('${boxId}', '${encodeURIComponent(label)}')" class="w-full text-left px-3 py-2 hover:bg-zinc-800 border-b border-zinc-800 last:border-b-0 transition">
+          <div class="text-xs font-bold text-white truncate">${label}</div>
+          ${sub ? `<div class="text-[10px] text-zinc-400 truncate">${sub}</div>` : ''}
+        </button>`;
+      }).join('');
+      box.classList.remove('hidden');
+    }
+
+    function triggerAddressSuggest(inputEl, boxId, onPick) {
+      addressSuggestCallbacks[boxId] = onPick;
+      const q = (inputEl?.value || '').trim();
+      const localMatches = WARSAW_ADDRESSES.filter((a) => !q || a.label.toLowerCase().includes(q.toLowerCase()));
+      renderAddressSuggestBox(boxId, localMatches);
+
+      clearTimeout(addressSuggestTimer);
+      if (q.length < 2) return;
+
+      addressSuggestTimer = setTimeout(async () => {
+        const queryAddr = q.toLowerCase().includes('warszaw') ? q : `${q}, Warszawa`;
+        const suggestions = [];
+
+        // Photon (Komoot/OSM) — szybkie podpowiadanie ulic i POI jak w mapach, bez blokady CORS
+        try {
+          const pUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(queryAddr)}&limit=5&lat=52.2297&lon=21.0122`;
+          const pResp = await fetch(pUrl);
+          const pData = pResp && pResp.ok ? await pResp.json() : null;
+          for (const feat of (pData?.features || [])) {
+            const pr = feat.properties || {};
+            const name = pr.name || pr.street || '';
+            const house = pr.housenumber ? ` ${pr.housenumber}` : '';
+            const mainText = `${name}${house}`.trim();
+            const subText = [pr.district || pr.suburb, pr.city || 'Warszawa'].filter(Boolean).join(', ');
+            if (mainText) suggestions.push({ label: mainText, sub: subText });
+          }
+        } catch {}
+
+        if (suggestions.length === 0) {
+          try {
+            const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&viewbox=20.85,52.37,21.27,52.09&bounded=0&q=${encodeURIComponent(queryAddr)}`;
+            const resp = await fetch(url, { headers: { 'Accept-Language': 'pl' } });
+            const data = resp && resp.ok ? await resp.json() : [];
+            for (const d of data || []) {
+              const parts = (d.display_name || '').split(',').map((x) => x.trim());
+              const mainText = parts.slice(0, 2).join(', ') || d.display_name;
+              const subText = parts.slice(2, 5).join(', ');
+              suggestions.push({ label: mainText, sub: subText });
+            }
+          } catch {}
+        }
+
+        const strictLocal = localMatches.filter((a) => a.label.toLowerCase().includes(q.toLowerCase()));
+        const merged = [
+          ...suggestions,
+          ...strictLocal.map((a) => ({ label: a.label, sub: 'Warszawa' })),
+        ];
+        const seen = new Set();
+        const unique = merged.filter((x) => {
+          const k = x.label.toLowerCase();
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        });
+        if (unique.length > 0) renderAddressSuggestBox(boxId, unique);
+      }, 220);
+    }
+
+    function hideWelcomeScreen() {
+      const ws = document.getElementById('welcomeScreen');
+      if (ws) {
+        ws.classList.add('hidden');
+        ws.style.display = 'none';
+      }
+    }
+
+    function openWelcome() {
+      const ws = document.getElementById('welcomeScreen');
+      if (ws) {
+        ws.classList.remove('hidden');
+        ws.style.display = 'flex';
+      }
+    }
+
+    let welcomeAddressNoticeActive = false;
+
+    function validateWelcomeMinAddresses() {
+      const filledCount = welcomeParticipants.filter((wp) => (wp.address || '').trim().length > 0).length;
+      const errEl = document.getElementById('welcomeAddressError');
+      if (filledCount < 2) {
+        welcomeAddressNoticeActive = true;
+        renderWelcomeParticipants();
+        if (errEl) errEl.classList.add('hidden');
+        return false;
+      }
+      welcomeAddressNoticeActive = false;
+      if (errEl) errEl.classList.add('hidden');
+      return true;
+    }
+
+    async function startWithCategory(catId) {
+      if (!validateWelcomeMinAddresses()) return;
+      syncWelcomeDateTime();
+      state.category = catId;
+      state.customQuery = '';
+      await applyWelcomeParticipants();
+      hideWelcomeScreen();
+      renderCategoryButtons();
+      recalculate(true);
+    }
+
+    async function startWithCustom(query) {
+      if (!validateWelcomeMinAddresses()) return;
+      syncWelcomeDateTime();
+      state.category = 'custom';
+      state.customQuery = query;
+      const customInput = document.getElementById('customQueryInput');
+      if (customInput) customInput.value = query;
+      await applyWelcomeParticipants();
+      hideWelcomeScreen();
+      renderCategoryButtons();
+      recalculate(true);
+    }
+
+    function startWithCustomInput() {
+      const welcomeInput = document.getElementById('welcomeCustomInput');
+      const val = welcomeInput ? welcomeInput.value.trim() : '';
+      if (!val) {
+        startWithCategory('drinks');
+        return;
+      }
+      startWithCustom(val);
+    }
+
+    function renderCategoryButtons() {
+      const container = document.getElementById('categoryButtons');
+      if (!container) return;
+      container.innerHTML = CATEGORIES.map((c) => {
+        const active = state.category === c.id;
+        const iconSvg = MONO_ICONS[c.id] ? MONO_ICONS[c.id].replace('w-6 h-6', 'w-3.5 h-3.5') : '';
+        return `<button type="button" onclick="selectCategory('${c.id}')" class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider border transition inline-flex items-center gap-1.5 ${
+          active
+            ? 'bg-[#2870d4]/15 text-[#2870d4] border-[#2870d4]'
+            : 'bg-zinc-800 text-zinc-200 border-zinc-700 hover:border-zinc-500'
+        }">${iconSvg}<span>${c.label}</span></button>`;
+      }).join('');
+
+      const customBox = document.getElementById('customQueryBox');
+      if (customBox) {
+        if (state.category === 'custom') {
+          customBox.classList.remove('hidden');
+        } else {
+          customBox.classList.add('hidden');
+        }
+      }
+    }
+
+    function selectCategory(catId) {
+      state.category = catId;
+      state.livePlaces = [];
+      state.liveCacheKey = '';
+      renderCategoryButtons();
+      if (catId === 'custom') {
+        const inp = document.getElementById('customQueryInput');
+        if (inp) inp.focus();
+      }
+      recalculate(true);
+    }
+
+    function onCustomQueryChange(val) {
+      state.customQuery = val;
+      recalculate(true);
+    }
+
+    let welcomeParticipants = [
+      { name: '', address: '', mode: 'TRANSIT' },
+      { name: '', address: '', mode: 'TRANSIT' },
+    ];
+
+    function renderWelcomeParticipants() {
+      const list = document.getElementById('welcomeParticipantsList');
+      if (!list) return;
+      list.innerHTML = welcomeParticipants.map((wp, idx) => {
+        const dlId = 'w_dl_' + idx;
+        return `
+          <div class="flex flex-col sm:flex-row gap-1.5 items-stretch sm:items-center">
+            <input
+              type="text"
+              value="${(wp.name || '').replace(/"/g, '&quot;')}"
+              oninput="welcomeParticipants[${idx}].name = this.value"
+              placeholder="kto?"
+              class="w-full sm:w-28 shrink-0 px-3 py-2 bg-zinc-900 border border-zinc-600 text-white text-xs font-bold placeholder-zinc-500 focus:outline-none focus:border-[#2870d4]"
+            />
+            <div class="relative flex-1">
+              <input
+                id="w_addr_${idx}"
+                autocomplete="off"
+                value="${(wp.address || '').replace(/"/g, '&quot;')}"
+                oninput="welcomeParticipants[${idx}].address = this.value; triggerAddressSuggest(this, 'w_sug_${idx}', (val) => { welcomeParticipants[${idx}].address = val; const inp = document.getElementById('w_addr_${idx}'); if (inp) inp.value = val; });"
+                onfocus="triggerAddressSuggest(this, 'w_sug_${idx}', (val) => { welcomeParticipants[${idx}].address = val; const inp = document.getElementById('w_addr_${idx}'); if (inp) inp.value = val; })"
+                onblur="setTimeout(() => hideAddressSuggest('w_sug_${idx}'), 180)"
+                placeholder="wpisz punkt startowy"
+                class="w-full px-3 py-2 bg-zinc-900 border ${welcomeAddressNoticeActive && !(wp.address || '').trim() ? 'border-amber-400 placeholder-amber-300 text-amber-100' : 'border-zinc-600 text-white placeholder-zinc-500'} text-xs font-medium focus:outline-none focus:border-[#2870d4]"
+              />
+              <div id="w_sug_${idx}" class="hidden absolute left-0 right-0 top-full z-50 bg-zinc-950 border border-zinc-600 max-h-48 overflow-y-auto shadow-2xl"></div>
+            </div>
+            <datalist id="${dlId}">
+              ${WARSAW_ADDRESSES.map((a) => `<option value="${a.label}"></option>`).join('')}
+            </datalist>
+            <select
+              onchange="welcomeParticipants[${idx}].mode = this.value"
+              class="px-2.5 py-2 bg-zinc-900 border border-zinc-600 text-zinc-200 text-xs font-bold focus:outline-none focus:border-[#2870d4] shrink-0"
+            >
+              ${MODES.map((m) => `<option value="${m.id}" ${wp.mode === m.id ? 'selected' : ''}>${m.icon} ${m.label}</option>`).join('')}
+            </select>
+            ${welcomeParticipants.length > 2 ? `<button type="button" onclick="removeWelcomeParticipant(${idx})" class="px-2 py-1 text-zinc-400 hover:text-rose-400 text-xs font-bold" title="Usuń">✕</button>` : `<span class="w-6 inline-block"></span>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addWelcomeParticipant() {
+      welcomeParticipants.push({
+        name: '',
+        address: '',
+        mode: 'TRANSIT',
+      });
+      renderWelcomeParticipants();
+    }
+
+    function removeWelcomeParticipant(idx) {
+      if (welcomeParticipants.length <= 2) return;
+      welcomeParticipants.splice(idx, 1);
+      renderWelcomeParticipants();
+    }
+
+    async function applyWelcomeParticipants() {
+      const filled = welcomeParticipants.filter((wp) => (wp.address || '').trim().length > 0);
+      if (filled.length === 0) return;
+
+      const resolved = [];
+      for (let i = 0; i < filled.length; i++) {
+        const wp = filled[i];
+        const cleaned = wp.address.trim();
+        const match = WARSAW_ADDRESSES.find((a) => a.label.toLowerCase() === cleaned.toLowerCase() || a.label.toLowerCase().includes(cleaned.toLowerCase()));
+        let lat = match?.lat ?? null;
+        let lng = match?.lng ?? null;
+        let label = match?.label ?? cleaned;
+
+        if (lat === null || lng === null) {
+          const queryAddr = cleaned.toLowerCase().includes('warszaw') ? cleaned : `${cleaned}, Warszawa`;
+          if (state.googleReady && window.google?.maps?.Geocoder) {
+            const geoHit = await new Promise((resolve) => {
+              const geocoder = new google.maps.Geocoder();
+              geocoder.geocode({ address: queryAddr, region: 'PL' }, (results, status) => {
+                if (status === 'OK' && results?.[0]?.geometry?.location) {
+                  resolve({
+                    lat: results[0].geometry.location.lat(),
+                    lng: results[0].geometry.location.lng(),
+                    label: cleaned,
+                  });
+                } else {
+                  resolve(null);
+                }
+              });
+            });
+            if (geoHit) {
+              lat = geoHit.lat;
+              lng = geoHit.lng;
+              label = geoHit.label;
+            }
+          }
+          if (lat === null || lng === null) {
+            try {
+              const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(queryAddr)}`;
+              const resp = await fetch(url, { headers: { 'Accept-Language': 'pl' } });
+              const data = resp && resp.ok ? await resp.json() : [];
+              if (data?.[0]) {
+                lat = parseFloat(data[0].lat);
+                lng = parseFloat(data[0].lon);
+              }
+            } catch {}
+          }
+        }
+
+        if (lat !== null && lng !== null) {
+          resolved.push({
+            id: 'p_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
+            name: wp.name || `Osoba ${i + 1}`,
+            address: label,
+            lat,
+            lng,
+            mode: wp.mode || 'TRANSIT',
+          });
+        }
+      }
+
+      if (resolved.length > 0) {
+        state.participants = resolved;
+        renderParticipants();
+      }
+    }
+
+    function renderTravelLimitFilters() {
+      const container = document.getElementById('travelLimitFilters');
+      if (!container) return;
+      container.innerHTML = TRAVEL_LIMIT_STEPS.map((t) => {
+        const active = state.maxTravelMinutes === t.value;
+        return `<button type="button" onclick="setMaxTravelMinutes(${t.value})" class="py-1.5 text-[11px] font-bold border transition ${
+          active
+            ? 'bg-[#2870d4]/15 text-[#2870d4] border-[#2870d4]'
+            : 'bg-zinc-800 text-zinc-300 border-zinc-700 hover:border-zinc-500'
+        }">${t.label}</button>`;
+      }).join('');
+    }
+
+    function setMaxTravelMinutes(val) {
+      state.maxTravelMinutes = val;
+      renderTravelLimitFilters();
+      recalculate(true);
+    }
+
+    function renderRatingFilters() {
+      const container = document.getElementById('ratingFilters');
+      if (!container) return;
+      container.innerHTML = RATING_STEPS.map((r) => {
+        const active = state.minRating === r.value;
+        return `<button type="button" onclick="setMinRating(${r.value})" class="py-1.5 text-xs font-bold border transition ${
+          active
+            ? 'bg-[#2870d4]/15 text-[#2870d4] border-[#2870d4]'
+            : 'bg-zinc-800 text-zinc-300 border-zinc-700 hover:border-zinc-500'
+        }">${r.label}</button>`;
+      }).join('');
+    }
+
+    function setMinRating(val) {
+      state.minRating = val;
+      renderRatingFilters();
+      recalculate(true);
+    }
+
+    function addParticipant() {
+      const idx = state.participants.length;
+      const preset = WARSAW_ADDRESSES[idx % WARSAW_ADDRESSES.length];
+      state.participants.push({
+        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: `Osoba ${idx + 1}`,
+        address: preset.label,
+        lat: preset.lat,
+        lng: preset.lng,
+        mode: 'TRANSIT',
+      });
+      renderParticipants();
+      recalculate(true);
+    }
+
+    function removeParticipant(id) {
+      if (state.participants.length <= 2) return;
+      state.participants = state.participants.filter((p) => p.id !== id);
+      renderParticipants();
+      recalculate(true);
+    }
+
+    function updateParticipantName(id, name) {
+      const p = state.participants.find((x) => x.id === id);
+      if (p) p.name = name;
+      recalculate(false);
+    }
+
+    function updateParticipantMode(id, mode) {
+      const p = state.participants.find((x) => x.id === id);
+      if (p) p.mode = mode;
+      renderParticipants();
+      recalculate(true);
+    }
+
+    function onAddressInput(id, val) {
+      const p = state.participants.find((x) => x.id === id);
+      if (!p) return;
+      p.address = val;
+      const exact = WARSAW_ADDRESSES.find((a) => a.label.toLowerCase() === val.trim().toLowerCase());
+      if (exact) {
+        p.lat = exact.lat;
+        p.lng = exact.lng;
+        recalculate(true);
+      }
+    }
+
+    function onAddressCommit(id, val) {
+      const p = state.participants.find((x) => x.id === id);
+      if (!p || !val.trim()) return;
+      const cleaned = val.trim();
+      const match = WARSAW_ADDRESSES.find((a) => a.label.toLowerCase().includes(cleaned.toLowerCase()));
+      if (match) {
+        p.lat = match.lat;
+        p.lng = match.lng;
+        recalculate(true);
+        return;
+      }
+      const queryAddr = cleaned.toLowerCase().includes('warszaw') ? cleaned : `${cleaned}, Warszawa`;
+      if (state.googleReady && window.google?.maps?.Geocoder) {
+        const geocoder = new google.maps.Geocoder();
+        geocoder.geocode({ address: queryAddr, region: 'PL' }, async (results, status) => {
+          if (status === 'OK' && results?.[0]?.geometry?.location) {
+            p.lat = results[0].geometry.location.lat();
+            p.lng = results[0].geometry.location.lng();
+            recalculate(true);
+          } else {
+            const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(queryAddr)}`;
+            const resp = await fetch(url, { headers: { 'Accept-Language': 'pl' } }).catch(() => null);
+            const data = resp && resp.ok ? await resp.json() : [];
+            if (data?.[0]) {
+              p.lat = parseFloat(data[0].lat);
+              p.lng = parseFloat(data[0].lon);
+              recalculate(true);
+            }
+          }
+        });
+      }
+    }
+
+    function startMapPick(id) {
+      state.pickingCustomSpot = false;
+      state.pickingMapForId = id;
+      const banner = document.getElementById('mapBanner');
+      if (banner) {
+        banner.textContent = 'Kliknij dowolne miejsce na mapie Google, aby ustawić punkt startowy';
+        banner.classList.remove('hidden');
+      }
+    }
+
+    function renderParticipants() {
+      const list = document.getElementById('participantsList');
+      const hint = document.getElementById('emptyParticipantsHint');
+      const countEl = document.getElementById('participantCount');
+      if (countEl) countEl.textContent = state.participants.length;
+
+      if (!list || !hint) return;
+
+      if (state.participants.length === 0) {
+        hint.classList.remove('hidden');
+        list.innerHTML = '';
+        return;
+      }
+      hint.classList.add('hidden');
+
+      list.innerHTML = state.participants.map((p, idx) => {
+        const datalistId = 'dl_' + p.id;
+        return `
+          <div class="p-3 border border-zinc-700 bg-zinc-800 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-1">
+                <span class="w-5 h-5 text-zinc-950 text-[11px] font-black flex items-center justify-center" style="background-color:${PERSON_ROUTE_COLORS[idx % PERSON_ROUTE_COLORS.length]}">✕</span>
+                <input
+                  value="${p.name}"
+                  oninput="updateParticipantName('${p.id}', this.value)"
+                  class="text-sm font-bold text-white bg-transparent border-b border-transparent focus:border-[#2870d4] focus:outline-none w-full"
+                />
+              </div>
+              <button type="button" onclick="startMapPick('${p.id}')" class="text-[11px] font-bold uppercase px-2 py-1 bg-zinc-900 border border-zinc-600 hover:border-[#2870d4] text-zinc-200">
+                Mapa
+              </button>
+              ${state.participants.length > 2
+                ? `<button type="button" onclick="removeParticipant('${p.id}')" class="text-xs text-zinc-400 hover:text-rose-400 px-1 font-bold" title="Usuń osobę">✕</button>`
+                : `<span class="text-xs text-zinc-600 px-1 font-bold cursor-not-allowed" title="Minimum 2 osoby">✕</span>`
+              }
+            </div>
+
+            <div class="relative">
+              <input
+                id="addr_input_${p.id}"
+                autocomplete="off"
+                value="${p.address}"
+                oninput="onAddressInput('${p.id}', this.value); triggerAddressSuggest(this, 'p_sug_${p.id}', (val) => { const inp = document.getElementById('addr_input_${p.id}'); if (inp) inp.value = val; onAddressCommit('${p.id}', val); });"
+                onfocus="triggerAddressSuggest(this, 'p_sug_${p.id}', (val) => { const inp = document.getElementById('addr_input_${p.id}'); if (inp) inp.value = val; onAddressCommit('${p.id}', val); })"
+                onkeydown="if(event.key==='Enter'){ event.preventDefault(); hideAddressSuggest('p_sug_${p.id}'); onAddressCommit('${p.id}', this.value); }"
+                onblur="setTimeout(() => hideAddressSuggest('p_sug_${p.id}'), 180); onAddressCommit('${p.id}', this.value);"
+                placeholder="Wpisz dzielnicę lub ulicę w Warszawie..."
+                class="w-full text-xs font-medium px-3 py-2 border border-zinc-600 bg-zinc-900 text-white placeholder-zinc-400 focus:outline-none focus:border-[#2870d4]"
+              />
+              <div id="p_sug_${p.id}" class="hidden absolute left-0 right-0 top-full z-50 bg-zinc-950 border border-zinc-600 max-h-48 overflow-y-auto shadow-2xl"></div>
+            </div>
+
+            <div class="grid grid-cols-4 gap-1">
+              ${MODES.map((m) => {
+                const active = p.mode === m.id;
+                return `<button type="button" onclick="updateParticipantMode('${p.id}', '${m.id}')" class="py-1.5 px-1 text-[11px] font-bold border transition flex items-center justify-center gap-1 ${
+                  active
+                    ? 'bg-[#2870d4]/15 text-[#2870d4] border-[#2870d4]'
+                    : 'bg-zinc-900 text-zinc-300 border-zinc-700 hover:border-zinc-500'
+                }">${m.icon} ${m.label}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Bez widżetu google.maps.places.Autocomplete (który potrafi wyświetlać komunikat błędu Google przy braku aktywnego legacy Places API).
+      // Zamiast tego używamy szybkiego lokalnego autouzupełniania + cichego geokodowania po wpisaniu adresu i wciśnięciu Enter / opuszczeniu pola.
+    }
+
+    function calcDistanceKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLng = ((lng2 - lng1) * Math.PI) / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 1.28;
+    }
+
+    function inferDistrictFromAddress(addr = '') {
+      const districts = [
+        'Mokotów', 'Ursynów', 'Wilanów', 'Wawer', 'Wesoła', 'Gocław',
+        'Saska Kępa', 'Praga-Północ', 'Praga-Południe', 'Żoliborz', 'Bielany',
+        'Wola', 'Ochota', 'Bemowo', 'Ursus', 'Włochy', 'Targówek', 'Śródmieście', 'Powiśle'
+      ];
+      const lower = addr.toLowerCase();
+      for (const d of districts) {
+        if (lower.includes(d.toLowerCase())) return d;
+      }
+      return 'Warszawa';
+    }
+
+    const HARD_BLOCKED_RENTAL_TERMS = [
+      'wynajem',
+      'do wynajęcia',
+      'do wynajecia',
+      'na wynajem',
+      'wynajęcia',
+      'wynajecia',
+      'lokal na imprez',
+      'sala na imprez',
+      'przestrzeń event',
+      'przestrzen event',
+      'event space',
+      'event venue',
+      'event hall',
+      'banquet_hall',
+      'banquet hall',
+      'wedding_venue',
+      'wedding venue'
+    ];
+
+    function isRentalOrEventPlace(nameLower = '', typesLower = '') {
+      return HARD_BLOCKED_RENTAL_TERMS.some((w) => nameLower.includes(w) || typesLower.includes(w));
+    }
+
+    function isExcludedForDrinks(nameLower = '', typesLower = '') {
+      if (isRentalOrEventPlace(nameLower, typesLower)) return true;
+
+      const drinkSignals = [
+        'bar', 'pub', 'wine', 'wino', 'cocktail', 'koktajl', 'beer', 'craft',
+        'piwo', 'kraft', 'taproom', 'drink', 'browar', 'brewery', 'whisky', 'whiskey',
+        'gin', 'spritz', 'shisha', 'lounge', 'klubokawiarni', 'alkohol'
+      ];
+      const hasDrinkNameSignal = drinkSignals.some((w) => nameLower.includes(w));
+      const hasBarType = typesLower.includes('bar') || typesLower.includes('pub') || typesLower.includes('wine_bar') || typesLower.includes('cocktail_bar') || typesLower.includes('night_club');
+
+      // Zgodnie z v36: jeśli lokal ma wyraźny sygnał barowy w nazwie lub typie, przepuszczamy go
+      // (nawet jeśli Google dodatkowo oznacza go jako restaurant).
+      if (hasDrinkNameSignal || hasBarType) return false;
+
+      // Lekka ochrona przed typowo dziennymi/obiadowymi miejscami bez sygnałów barowych
+      const bannedWords = [
+        'saun', 'spa', 'term', 'basen', 'fit', 'siłown', 'łaźni', 'bani', 'massage', 'masaż', 'wellness', 'pływaln', 'osir',
+        'murall', 'padel', 'wspinac', 'ściank', 'boulder', 'squash', 'kort', 'tenis', 'badminton', 'crossfit',
+        'sport', 'stadion', 'hala', 'aren', 'boisk', 'kręgiel', 'bowling', 'bilard', 'gokart', 'karting', 'paintball', 'laser tag',
+        'bakery', 'piekarni', 'cukierni', 'sklep', 'store', 'market',
+        'stołówk', 'bar mleczny', 'jadłodajni', 'kebab', 'pierog'
+      ];
+      const bannedTypes = [
+        'spa', 'gym', 'health', 'lodging', 'stadium', 'sports_complex', 'bowling_alley',
+        'amusement_center', 'swimming_pool', 'meal_delivery', 'store', 'supermarket', 'grocery_or_supermarket', 'bakery'
+      ];
+      if (bannedWords.some((w) => nameLower.includes(w))) return true;
+      if (bannedTypes.some((t) => typesLower.includes(t))) return true;
+      return false;
+    }
+    function isExcludedForCoffee(nameLower = '', typesLower = '') {
+      if (isRentalOrEventPlace(nameLower, typesLower)) return true;
+      const coffeeSignals = [
+        'starbucks', 'kawa', 'kawiarn', 'coffee', 'coffee_shop',
+        'specialty coffee', 'espresso', 'matcha', 'cafe', 'café'
+      ];
+      const hasCoffeeSignal = coffeeSignals.some((w) => nameLower.includes(w) || typesLower.includes(w));
+
+      const bannedWords = ['monopol', 'pub', 'browar', 'klub nocny', 'night_club', 'apteka'];
+      const bannedTypes = ['supermarket', 'grocery_or_supermarket', 'liquor_store', 'night_club', 'pharmacy'];
+
+      if (bannedWords.some((w) => nameLower.includes(w))) return true;
+      if (bannedTypes.some((t) => typesLower.includes(t))) return true;
+      if (typesLower.includes('store') && !hasCoffeeSignal) return true;
+      return !hasCoffeeSignal && typesLower.length > 0;
+    }
+
+    function isExcludedForFood(nameLower = '', typesLower = '') {
+      if (isRentalOrEventPlace(nameLower, typesLower)) return true;
+      const foodSignals = ['restaurac', 'obiad', 'śniadani', 'kolacj', 'jedzeni', 'bistro'];
+      const hasFoodSignal = foodSignals.some((w) => nameLower.includes(w)) || typesLower.includes('restaurant');
+      const bannedWords = ['sklep', 'store', 'market', 'monopol', 'supermarket', 'apteka'];
+      const bannedTypes = ['store', 'supermarket', 'grocery_or_supermarket', 'liquor_store', 'pharmacy'];
+      if (bannedWords.some((w) => nameLower.includes(w))) return true;
+      if (bannedTypes.some((t) => typesLower.includes(t))) return true;
+      return !hasFoodSignal && typesLower.length > 0;
+    }
+
+    function isExcludedForDance(nameLower = '', typesLower = '') {
+      if (isRentalOrEventPlace(nameLower, typesLower)) return true;
+
+      const hardBlockedWords = [
+        'snowshow', 'wynajem', 'konferenc', 'catering', 'agencja', 'casting', 'rental',
+        'szkoła', 'lekcje', 'sklep', 'store', 'instrument', 'serwis', 'market', 'monopol',
+        'apteka', 'piekarnia', 'cukiernia', 'kebab', 'pizzeria', 'burger', 'sushi', 'ramen',
+        'trattoria', 'pierog'
+      ];
+      const hardBlockedTypes = [
+        'store', 'supermarket', 'grocery_or_supermarket', 'liquor_store', 'pharmacy',
+        'bakery', 'meal_takeaway', 'meal_delivery', 'conference_center', 'school'
+      ];
+
+      if (hardBlockedTypes.some((t) => typesLower.includes(t))) return true;
+      if (hardBlockedWords.some((w) => nameLower.includes(w))) return true;
+
+      const musicSignals = [
+        // Typy i ogólne słowa klubowo-koncertowe
+        'klub', 'club', 'muzyk', 'music', 'koncert', 'concert', 'live', 'live_music_venue',
+        'scena', 'stage', 'night_club', 'nightclub', 'dj', 'winyl', 'vinyl',
+        'filharmoni', 'performing_arts_theater', 'concert_hall', 'cultural_center',
+        'auditorium', 'opera', 'music_venue', 'disco', 'dance', 'imprez', 'set ',
+        // Gatunki muzyczne
+        'jazz', 'jass', 'rock', 'blues', 'funk', 'soul', 'hip-hop', 'hip hop', 'rap',
+        'techno', 'house', 'trance', 'drum and bass', 'dnb', 'dubstep', 'electro', 'elektronik',
+        'rave', 'punk', 'metal', 'indie', 'alternatyw', 'reggae', 'dub', 'salsa', 'bachata',
+        'latin', 'swing', 'folk', 'etno', 'acoustic', 'akustyczn', 'piano', 'fortepian',
+        'jam session', 'karaoke', 'fado', 'bossa', 'r&b', 'rnb', 'pop', 'synth', 'ambient'
+      ];
+      const hasMusicSignal = musicSignals.some((w) => nameLower.includes(w) || typesLower.includes(w));
+
+      // Jeśli lokal ma wyraźny sygnał muzyczny/gatunkowy, przepuszczamy również hybrydy (bar/restauracja + muzyka)
+      if (hasMusicSignal) return false;
+
+      // Jeśli nie ma sygnału muzycznego, odrzucamy zwykłe restauracje, kawiarnie, puby i browary
+      const nonMusicFoodOrPubWords = [
+        'bistro', 'restaurac', 'obiad', 'śniadani', 'kawiarnia', 'coffee', 'cafe', 'café',
+        'steak', 'grill', 'tapas', 'brunch', 'lunch', 'diner', 'eatery', 'kitchen', 'kuchnia',
+        'piwn', 'beczk', 'browar', 'kraft', 'taproom', 'piwo', 'pub'
+      ];
+      if (nonMusicFoodOrPubWords.some((w) => nameLower.includes(w))) return true;
+      if (typesLower.includes('restaurant') || typesLower.includes('bar') || typesLower.includes('cafe') || typesLower.includes('coffee_shop')) return true;
+
+      return typesLower.length > 0;
+    }
+
+    function isExcludedForActive(nameLower = '', typesLower = '') {
+      if (isRentalOrEventPlace(nameLower, typesLower)) return true;
+      const activeSignals = [
+        'siłown', 'basen', 'ścianka wspinaczkowa', 'wspinac', 'boulder', 'pilates', 'yoga', 'joga',
+        'łyżwy', 'rolki', 'wrotki', 'deskorolka', 'sport', 'siatkówka', 'koszykówka', 'piłka nożna',
+        'gym', 'fitness', 'padel', 'kort', 'tenis'
+      ];
+      const hasActiveSignal = activeSignals.some((w) => nameLower.includes(w)) || typesLower.includes('gym') || typesLower.includes('sports_complex');
+      const bannedWords = ['sklep', 'store', 'market', 'monopol', 'stadion', 'stadium'];
+      const bannedTypes = ['store', 'supermarket', 'grocery_or_supermarket', 'liquor_store', 'stadium'];
+      if (bannedWords.some((w) => nameLower.includes(w))) return true;
+      if (bannedTypes.some((t) => typesLower.includes(t))) return true;
+      return !hasActiveSignal && typesLower.length > 0;
+    }
+
+    function isExcludedForRelax(nameLower = '', typesLower = '') {
+      if (isRentalOrEventPlace(nameLower, typesLower)) return true;
+      const relaxSignals = ['gokart', 'karting', 'dart', 'rzutki', 'bilard', 'kręgle', 'bowling', 'sauna', 'spa', 'kino', 'termy', 'masaż', 'massage', 'wellness'];
+      const hasRelaxSignal = relaxSignals.some((w) => nameLower.includes(w)) || typesLower.includes('bowling_alley') || typesLower.includes('spa');
+      const bannedWords = [
+        'sklep', 'store', 'market', 'monopol', 'supermarket',
+        'siłown', 'gym', 'fitness', 'zdrofit', 'cityfit', 'calypso', 'fabryka formy',
+        'crossfit', 'trening', 'klub fitness', 'sports_complex', 'body'
+      ];
+      const bannedTypes = ['store', 'supermarket', 'grocery_or_supermarket', 'liquor_store', 'gym', 'fitness_center', 'sports_complex'];
+      if (bannedWords.some((w) => nameLower.includes(w))) return true;
+      if (bannedTypes.some((t) => typesLower.includes(t))) return true;
+      return !hasRelaxSignal && typesLower.length > 0;
+    }
+
+    function isOpenAtHour(openRange, hourFloat) {
+      const [start, end] = openRange;
+      if (end > start) {
+        return hourFloat >= start && hourFloat < end;
+      } else {
+        return hourFloat >= start || hourFloat < end;
+      }
+    }
+
+    function formatOpenHours(openRange) {
+      const [s, e] = openRange;
+      return `${String(s).padStart(2, '0')}:00–${String(e).padStart(2, '0')}:00`;
+    }
+
+    function getGoogleMapsUrl(place) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name + ' ' + place.address)}`;
+    }
+
+    function fetchGooglePlaceDetails(place) {
+      if (!state.googleReady || !gPlacesService || !place.googlePlaceId || place.detailsLoaded) return;
+      gPlacesService.getDetails(
+        {
+          placeId: place.googlePlaceId,
+          fields: ['formatted_phone_number', 'website', 'url', 'opening_hours'],
+        },
+        (details, status) => {
+          if (status === google.maps.places.PlacesServiceStatus.OK && details) {
+            place.detailsLoaded = true;
+            if (details.formatted_phone_number) place.phone = details.formatted_phone_number;
+            if (details.website) place.website = details.website;
+            if (details.url) place.googleUrl = details.url;
+            recalculate(false);
+          }
+        }
+      );
+    }
+
+    // Inteligentne szacowanie czasu:
+    // Osoba wybierająca komunikację miejską może też podejść pieszo na krótkim dystansie (np. do 1.4 km),
+    // jeśli pieszo jest szybciej niż czekanie na autobus/tramwaj!
+    function estimateTravelMinutes(p, targetLat, targetLng, isRushHour) {
+      const distKm = calcDistanceKm(p.lat, p.lng, targetLat, targetLng);
+      if (p.mode === 'TRANSIT') {
+        const walkMinutes = Math.max(2, Math.round((distKm / 5.0) * 60));
+        const transitMinutes = Math.max(4, Math.round((distKm / 24.0) * 60 + 6));
+        return Math.min(walkMinutes, transitMinutes);
+      }
+      const modeObj = MODES.find((m) => m.id === p.mode) || MODES[0];
+      const rushFactor = isRushHour && p.mode === 'DRIVING' ? 1.35 : 1.0;
+      return Math.max(2, Math.round((distKm / modeObj.speedKmh) * 60 * rushFactor + modeObj.baseMin));
+    }
+
+    // Punkt kompromisu: łączy SPRAWIEDLIWOŚĆ (każdy jedzie podobny czas) ORAZ NAJKRÓTSZY MOŻLIWY DOJAZD
+    // (eliminuje punkty daleko od linii łączącej uczestników, bo tam rośnie suma i średnia czasu przejazdu!)
+    function findFairTimePoint(isRushHour) {
+      if (state.participants.length === 0) return null;
+      if (state.participants.length === 1) {
+        return { lat: state.participants[0].lat, lng: state.participants[0].lng, spread: 0, avgMin: 5 };
+      }
+
+      let bestPoint = null;
+      let bestCost = Infinity;
+
+      // Siatka obejmująca całą Warszawę (krok ~650m dla precyzyjnego trafienia w korytarz między osobami)
+      for (let lat = 52.125; lat <= 52.315; lat += 0.006) {
+        for (let lng = 20.91; lng <= 21.21; lng += 0.008) {
+          const times = state.participants.map((p) => estimateTravelMinutes(p, lat, lng, isRushHour));
+          const maxT = Math.max(...times);
+          const minT = Math.min(...times);
+          const spread = maxT - minT;
+          const avgT = times.reduce((a, b) => a + b, 0) / times.length;
+          // Równowaga: 50% sprawiedliwość (minimalna różnica minut) + 50% najkrótszy dojazd (minimalna średnia/suma minut).
+          // Dzięki temu punkt ląduje bezpośrednio na trasie między uczestnikami, a nie z boku!
+          const cost = spread * 1.2 + avgT * 2.2;
+          if (cost < bestCost) {
+            bestCost = cost;
+            bestPoint = { lat, lng, spread, avgMin: Math.round(avgT) };
+          }
+        }
+      }
+      return bestPoint;
+    }
+
+    // Wyszukiwanie z użyciem Google Places API w korytarzu sprawiedliwego i najkrótszego dojazdu
+    async function fetchOverpassPlacesAround(center, radiusMeters, categoryId, customTerm = '') {
+      const osmFilterMap = {
+        drinks: '["amenity"~"bar|pub|biergarten|wine_bar"]',
+        food: '["amenity"~"restaurant|bistro|fast_food"]',
+        coffee: '["amenity"~"cafe|bakery"]',
+        dance: '["amenity"~"nightclub|club"]',
+        active: '["leisure"~"fitness_centre|sports_centre|swimming_pool|pitch"]',
+        relax: '["leisure"~"sauna|spa"]',
+      };
+      const tagFilter = osmFilterMap[categoryId] || '["amenity"~"bar|pub|restaurant|cafe"]';
+      const query = `[out:json][timeout:8];(node${tagFilter}(around:${radiusMeters},${center.lat},${center.lng});way${tagFilter}(around:${radiusMeters},${center.lat},${center.lng}););out center 25;`;
+      try {
+        const resp = await fetch('https://overpass-api.de/api/interpreter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          body: 'data=' + encodeURIComponent(query),
+        });
+        if (!resp.ok) return [];
+        const data = await resp.json();
+        const elements = Array.isArray(data?.elements) ? data.elements : [];
+        const mapped = [];
+        const seenNames = new Set();
+        for (const el of elements) {
+          const tags = el.tags || {};
+          const name = (tags.name || '').trim();
+          if (!name) continue;
+          const lower = name.toLowerCase();
+          if (seenNames.has(lower)) continue;
+          if (customTerm && !lower.includes(customTerm.toLowerCase())) continue;
+          seenNames.add(lower);
+          const lat = el.lat ?? el.center?.lat;
+          const lng = el.lon ?? el.center?.lon;
+          if (typeof lat !== 'number' || typeof lng !== 'number') continue;
+          const street = tags['addr:street'] || '';
+          const num = tags['addr:housenumber'] || '';
+          const addr = [street && `${street} ${num}`.trim(), tags['addr:city'] || 'Warszawa'].filter(Boolean).join(', ');
+          mapped.push({
+            id: `osm_${el.type}_${el.id}`,
+            googlePlaceId: null,
+            name,
+            cat: categoryId,
+            tags: [categoryId, tags.amenity || tags.leisure || ''],
+            district: inferDistrictFromAddress(addr),
+            address: addr || `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
+            phone: tags.phone || tags['contact:phone'] || null,
+            website: tags.website || tags['contact:website'] || null,
+            googleUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name + ' ' + (addr || 'Warszawa'))}`,
+            lat,
+            lng,
+            rating: null,
+            reviews: null,
+            price: '$$',
+            open: [10, 23],
+            openNowLive: null,
+          });
+          if (mapped.length >= 15) break;
+        }
+        return mapped;
+      } catch (e) {
+        console.warn('[Incontro] Overpass fallback error:', e);
+        return [];
+      }
+    }
+
+    function describePlacesStatus(status) {
+      const map = {
+        REQUEST_DENIED: 'REQUEST_DENIED — klucz odrzucony. Sprawdź: włączone Places API (Legacy), aktywny Billing oraz HTTP referrers klucza.',
+        ZERO_RESULTS: 'ZERO_RESULTS — Google nie znalazło lokali w tym promieniu/kategorii.',
+        OVER_QUERY_LIMIT: 'OVER_QUERY_LIMIT — przekroczono limit zapytań lub budżet w Google Cloud.',
+        INVALID_REQUEST: 'INVALID_REQUEST — niepoprawne parametry zapytania do Places API.',
+        UNKNOWN_ERROR: 'UNKNOWN_ERROR — tymczasowy błąd po stronie Google.',
+      };
+      return map[status] || `Status: ${status || 'brak'}`;
+    }
+
+    async function runPlacesDiagnostic() {
+      const box = document.getElementById('placesDiagOutput');
+      if (!state.googleReady || !gPlacesService) {
+        if (box) {
+          box.classList.remove('hidden');
+          box.textContent = 'Diagnostyka: mapa Google / PlacesService nie jest jeszcze gotowa.';
+        }
+        return;
+      }
+      if (box) {
+        box.classList.remove('hidden');
+        box.textContent = 'Diagnostyka: testuję Legacy textSearch oraz Places API (New)...';
+      }
+
+      const legacyResult = await new Promise((resolve) => {
+        gPlacesService.textSearch({ query: 'kawiarnia Warszawa' }, (results, status) => {
+          resolve({ status, count: results?.length || 0, first: results?.[0]?.name || null });
+        });
+      });
+
+      let newApiResult = 'niedostępne w SDK';
+      if (window.google?.maps?.places?.Place?.searchByText) {
+        try {
+          const { places } = await google.maps.places.Place.searchByText({
+            textQuery: 'kawiarnia Warszawa',
+            fields: ['displayName', 'rating'],
+          });
+          newApiResult = `OK (${places?.length || 0} wyników, np. ${places?.[0]?.displayName || '—'})`;
+        } catch (err) {
+          newApiResult = `BŁĄD: ${err?.message || err}`;
+        }
+      }
+
+      const info = `Legacy textSearch: ${describePlacesStatus(legacyResult.status)} (wyników: ${legacyResult.count}) | New Place.searchByText: ${newApiResult}`;
+      console.warn('[Incontro diag]', info);
+      if (box) {
+        box.textContent = info;
+      }
+      state.dataSourceNotice = `Diagnostyka: ${info}`;
+      const pool = state.googleReady ? state.livePlaces : WARSAW_PLACES;
+      renderResults(pool);
+    }
+
+    function mapNewPlaceToItem(place, queryLabel, fallbackCat) {
+      const priceSymbols = ['$', '$', '$$', '$$$', '$$$$'];
+      const rating = typeof place.rating === 'number' ? place.rating : null;
+      const reviews = typeof place.userRatingCount === 'number' ? place.userRatingCount : null;
+      const addr = place.formattedAddress || '';
+      const loc = place.location;
+      const lat = typeof loc?.lat === 'function' ? loc.lat() : loc?.lat;
+      const lng = typeof loc?.lng === 'function' ? loc.lng() : loc?.lng;
+      if (typeof lat !== 'number' || typeof lng !== 'number') return null;
+
+      const displayName =
+        typeof place.displayName === 'string'
+          ? place.displayName
+          : place.displayName?.text || 'Miejsce';
+      const placeId = place.id || `new_${lat.toFixed(4)}_${lng.toFixed(4)}`;
+      const typesArr = Array.isArray(place.types) ? place.types : [];
+
+      let price = '$$';
+      if (typeof place.priceLevel === 'number') {
+        price = priceSymbols[place.priceLevel] || '$$';
+      } else if (typeof place.priceLevel === 'string') {
+        const mapPrice = {
+          PRICE_LEVEL_FREE: '$',
+          PRICE_LEVEL_INEXPENSIVE: '$',
+          PRICE_LEVEL_MODERATE: '$$',
+          PRICE_LEVEL_EXPENSIVE: '$$$',
+          PRICE_LEVEL_VERY_EXPENSIVE: '$$$$',
+        };
+        price = mapPrice[place.priceLevel] || '$$';
+      }
+
+      let openNowLive = null;
+      if (typeof place.regularOpeningHours?.openNow === 'boolean') {
+        openNowLive = place.regularOpeningHours.openNow;
+      }
+
+      return {
+        id: placeId,
+        googlePlaceId: placeId,
+        name: displayName,
+        cat: fallbackCat,
+        tags: [queryLabel.toLowerCase(), ...typesArr.map((t) => String(t).toLowerCase())],
+        district: inferDistrictFromAddress(addr),
+        address: addr,
+        phone: place.nationalPhoneNumber || null,
+        website: place.websiteURI || null,
+        googleUrl: place.googleMapsURI || `https://www.google.com/maps/place/?q=place_id:${placeId}`,
+        lat,
+        lng,
+        rating,
+        reviews,
+        price,
+        open: [10, 23],
+        openNowLive,
+        detailsLoaded: Boolean(place.nationalPhoneNumber || place.websiteURI || place.googleMapsURI),
+      };
+    }
+
+    function filterNewPlacesByCategory(places, customTerm) {
+      const qLower = customTerm.toLowerCase();
+      if (state.category === 'drinks') {
+        return places.filter((p) => {
+          const nameLower = (p.name || '').toLowerCase();
+          const typesLower = (p.tags || []).join(' ').toLowerCase();
+          return !isExcludedForDrinks(nameLower, typesLower);
+        });
+      }
+      if (state.category === 'coffee') {
+        return places.filter((p) => {
+          const nameLower = (p.name || '').toLowerCase();
+          const typesLower = (p.tags || []).join(' ').toLowerCase();
+          return !isExcludedForCoffee(nameLower, typesLower);
+        });
+      }
+      if (state.category === 'food') {
+        return places.filter((p) => {
+          const nameLower = (p.name || '').toLowerCase();
+          const typesLower = (p.tags || []).join(' ').toLowerCase();
+          return !isExcludedForFood(nameLower, typesLower);
+        });
+      }
+      if (state.category === 'dance') {
+        return places.filter((p) => {
+          const nameLower = (p.name || '').toLowerCase();
+          const typesLower = (p.tags || []).join(' ').toLowerCase();
+          return !isExcludedForDance(nameLower, typesLower);
+        });
+      }
+      if (state.category === 'active') {
+        return places.filter((p) => {
+          const nameLower = (p.name || '').toLowerCase();
+          const typesLower = (p.tags || []).join(' ').toLowerCase();
+          return !isExcludedForActive(nameLower, typesLower);
+        });
+      }
+      if (state.category === 'relax') {
+        return places.filter((p) => {
+          const nameLower = (p.name || '').toLowerCase();
+          const typesLower = (p.tags || []).join(' ').toLowerCase();
+          return !isExcludedForRelax(nameLower, typesLower);
+        });
+      }
+      if (state.category === 'custom' && qLower) {
+        const strict = places.filter((p) => {
+          const hay = `${p.name || ''} ${(p.tags || []).join(' ')}`.toLowerCase();
+          return hay.includes(qLower);
+        });
+        return strict.length > 0 ? strict : places;
+      }
+      return places;
+    }
+
+    async function searchLiveGooglePlaces(autoFocusBest, useViewportBounds = false) {
+      if (!state.googleReady || (!gPlacesService && !window.google?.maps?.places?.Place?.searchByText)) {
+        computeAndRender(WARSAW_PLACES, autoFocusBest);
+        return;
+      }
+
+      const timeVal = document.getElementById('timeSelect')?.value || '19:30';
+      const [hh] = timeVal.split(':').map(Number);
+      const isRushHour = (hh >= 7 && hh <= 9) || (hh >= 16 && hh <= 18);
+
+      const catObj = CATEGORIES.find((c) => c.id === state.category) || CATEGORIES[0];
+      const customTerm = state.customQuery.trim();
+      const baseQuery = state.category === 'custom' ? (customTerm || 'restauracja') : catObj.query.replace(/\s*Warszawa\s*/gi, ' ').trim();
+
+      let center = { lat: 52.2297, lng: 21.0122 };
+      let radius = 11000;
+      let boundsObj = null;
+      const fairPt = findFairTimePoint(isRushHour);
+      if (fairPt) {
+        center = { lat: fairPt.lat, lng: fairPt.lng };
+        radius = 5500;
+      } else if (useViewportBounds && gMap && gMap.getBounds()) {
+        const b = gMap.getBounds();
+        const c = b.getCenter();
+        center = { lat: c.lat(), lng: c.lng() };
+        const ne = b.getNorthEast();
+        radius = Math.min(12000, Math.max(900, Math.round(calcDistanceKm(center.lat, center.lng, ne.lat(), ne.lng()) * 1000)));
+        boundsObj = b;
+      }
+
+      const query = fairPt ? baseQuery : `${baseQuery} Warszawa`;
+
+      // 1. Preferuj nowe Places API (Place.searchByText) — działa nawet gdy Legacy textSearch zwraca REQUEST_DENIED
+      if (window.google?.maps?.places?.Place?.searchByText) {
+        try {
+          const fields = [
+            'id',
+            'displayName',
+            'formattedAddress',
+            'location',
+            'rating',
+            'userRatingCount',
+            'priceLevel',
+            'types',
+            'nationalPhoneNumber',
+            'websiteURI',
+            'googleMapsURI',
+            'regularOpeningHours',
+          ];
+
+          const fetchWithBox = async (q, dLat, dLng) => {
+            const resp = await google.maps.places.Place.searchByText({
+              textQuery: q,
+              fields,
+              maxResultCount: 20,
+              locationRestriction: {
+                south: center.lat - dLat,
+                west: center.lng - dLng,
+                north: center.lat + dLat,
+                east: center.lng + dLng,
+              },
+              language: 'pl',
+              region: 'PL',
+            });
+            return resp?.places || [];
+          };
+
+          const mergeUnique = (arr) => {
+            const seen = new Set();
+            const out = [];
+            for (const p of arr) {
+              const key = p.id || `${p.displayName || ''}_${p.formattedAddress || ''}`;
+              if (seen.has(key)) continue;
+              seen.add(key);
+              out.push(p);
+            }
+            return out;
+          };
+
+          let places = [];
+          const fetchNearbyTypes = async (includedTypes, radMeters) => {
+            if (!window.google?.maps?.places?.Place?.searchNearby) return [];
+            try {
+              const resp = await google.maps.places.Place.searchNearby({
+                fields,
+                locationRestriction: { center, radius: radMeters },
+                includedTypes,
+                maxResultCount: 20,
+                language: 'pl',
+                region: 'PL',
+              });
+              return resp?.places || [];
+            } catch (e) {
+              console.warn('[Incontro] searchNearby fallback:', e);
+              return [];
+            }
+          };
+
+          const nearbyTypesMap = {
+            drinks: ['bar', 'pub', 'wine_bar', 'cocktail_bar'],
+            food: ['restaurant', 'bistro'],
+            coffee: ['cafe', 'coffee_shop'],
+            dance: ['night_club', 'live_music_venue', 'concert_hall', 'performing_arts_theater', 'cultural_center'],
+            active: ['gym', 'sports_complex'],
+            relax: ['spa', 'bowling_alley'],
+          };
+
+          if (fairPt) {
+            // Ścisły prostokąt wokół punktu środka (~3.1 km x 3.1 km) + searchNearby po kategoriach (łapie też lokale bez słowa "bar" w nazwie!)
+            const queries = state.category === 'drinks'
+              ? [
+                  'piwo wino drinki bar pub -sklep',
+                  'cocktail bar wine bar craft beer pub -store',
+                  'bar pub klubokawiarnia',
+                ]
+              : state.category === 'dance'
+                ? [
+                    'music club live music concert venue',
+                    'jazz club music bar live',
+                    'night club dj techno house',
+                  ]
+                : state.category === 'coffee'
+                  ? [
+                      'starbucks kawiarnia specialty coffee Warszawa',
+                      'kawiarnia coffee shop kawa espresso Warszawa',
+                    ]
+                  : [query];
+            const textBatches = queries.map((q) => fetchWithBox(q, 0.028, 0.042));
+            const nearbyTypes = nearbyTypesMap[state.category];
+            const nearbyPromise = nearbyTypes ? fetchNearbyTypes(nearbyTypes, 3200) : Promise.resolve([]);
+            const batches = await Promise.all([...textBatches, nearbyPromise]);
+            places = mergeUnique(batches.flat());
+            if (places.length < 10) {
+              // Jeśli w okolicy mało lokali, rozszerzamy do ~5.5 km
+              const widerBatches = await Promise.all([
+                ...queries.map((q) => fetchWithBox(q, 0.048, 0.072)),
+                nearbyTypes ? fetchNearbyTypes(nearbyTypes, 5500) : Promise.resolve([]),
+              ]);
+              places = mergeUnique([...places, ...widerBatches.flat()]);
+            }
+          }
+          if (!places || places.length === 0) {
+            const resp = await google.maps.places.Place.searchByText({
+              textQuery: query,
+              fields,
+              locationBias: { center, radius: fairPt ? 3500 : radius },
+              language: 'pl',
+              region: 'PL',
+            });
+            places = resp?.places || [];
+          }
+
+          const rawMapped = (places || [])
+            .map((p) => mapNewPlaceToItem(p, query, state.category))
+            .filter(Boolean);
+
+          const filteredResults = filterNewPlacesByCategory(rawMapped, customTerm);
+
+          if (filteredResults.length === 0) {
+            state.livePlaces = [];
+            state.dataSourceNotice = 'Google Places (New) nie zwróciło lokali pasujących do filtrów w tym obszarze.';
+            computeAndRender([], autoFocusBest);
+            return;
+          }
+
+          state.dataSourceNotice = '';
+          state.livePlaces = filteredResults;
+          state.liveCacheKey = `${state.category}|${customTerm.toLowerCase()}|${center.lat.toFixed(2)},${center.lng.toFixed(2)}`;
+          computeAndRender(filteredResults, autoFocusBest);
+          return;
+        } catch (err) {
+          console.warn('[Incontro] New Place.searchByText error, falling back to legacy:', err);
+        }
+      }
+
+      // 2. Fallback do starszego PlacesService.textSearch
+      if (!gPlacesService) {
+        computeAndRender(WARSAW_PLACES, autoFocusBest);
+        return;
+      }
+
+      const request = {
+        query,
+        location: center,
+        radius,
+      };
+      if (boundsObj) request.bounds = boundsObj;
+      if (state.category !== 'custom' && catObj.googleType) {
+        request.type = catObj.googleType;
+      }
+
+      gPlacesService.textSearch(request, (results, status) => {
+        if (status !== google.maps.places.PlacesServiceStatus.OK) {
+          console.warn('[Incontro] textSearch status:', status, 'for query:', query, 'hasPeople:', state.participants.length > 0);
+        }
+        if (status === google.maps.places.PlacesServiceStatus.OK && results && results.length > 0) {
+          const qLower = customTerm.toLowerCase();
+          let filteredResults = results;
+
+          if (state.category === 'drinks') {
+            filteredResults = results.filter((r) => !isExcludedForDrinks((r.name || '').toLowerCase(), (r.types || []).join(' ').toLowerCase()));
+          } else if (state.category === 'coffee') {
+            filteredResults = results.filter((r) => !isExcludedForCoffee((r.name || '').toLowerCase(), (r.types || []).join(' ').toLowerCase()));
+          } else if (state.category === 'food') {
+            filteredResults = results.filter((r) => !isExcludedForFood((r.name || '').toLowerCase(), (r.types || []).join(' ').toLowerCase()));
+          } else if (state.category === 'dance') {
+            filteredResults = results.filter((r) => !isExcludedForDance((r.name || '').toLowerCase(), (r.types || []).join(' ').toLowerCase()));
+          } else if (state.category === 'active') {
+            filteredResults = results.filter((r) => !isExcludedForActive((r.name || '').toLowerCase(), (r.types || []).join(' ').toLowerCase()));
+          } else if (state.category === 'relax') {
+            filteredResults = results.filter((r) => !isExcludedForRelax((r.name || '').toLowerCase(), (r.types || []).join(' ').toLowerCase()));
+          } else if (state.category === 'custom' && qLower) {
+            const strictMatches = results.filter((r) => {
+              const hay = `${r.name || ''} ${(r.types || []).join(' ')}`.toLowerCase();
+              return hay.includes(qLower);
+            });
+            if (strictMatches.length > 0) filteredResults = strictMatches;
+          }
+
+          if (filteredResults.length === 0) {
+            state.livePlaces = [];
+            state.dataSourceNotice = 'Google Maps nie zwróciło lokali pasujących do filtrów w tym obszarze (nie mieszam danych demo).';
+            computeAndRender([], autoFocusBest);
+            return;
+          }
+          state.dataSourceNotice = '';
+
+          const mapped = filteredResults.map((r) => {
+            const priceSymbols = ['$', '$', '$$', '$$$', '$$$$'];
+            const rating = typeof r.rating === 'number' ? r.rating : null;
+            const reviews = typeof r.user_ratings_total === 'number' ? r.user_ratings_total : null;
+            const addr = r.formatted_address || '';
+            return {
+              id: r.place_id,
+              googlePlaceId: r.place_id,
+              name: r.name,
+              cat: state.category,
+              tags: [query.toLowerCase()],
+              district: inferDistrictFromAddress(addr),
+              address: addr,
+              phone: null,
+              website: null,
+              googleUrl: `https://www.google.com/maps/place/?q=place_id:${r.place_id}`,
+              lat: r.geometry.location.lat(),
+              lng: r.geometry.location.lng(),
+              rating,
+              reviews,
+              price: typeof r.price_level === 'number' ? priceSymbols[r.price_level] || '$$' : '$$',
+              open: [10, 23],
+              openNowLive: r.opening_hours?.open_now ?? null,
+            };
+          });
+          state.livePlaces = mapped;
+          state.liveCacheKey = `${state.category}|${customTerm.toLowerCase()}|${center.lat.toFixed(2)},${center.lng.toFixed(2)}`;
+          computeAndRender(mapped, autoFocusBest);
+        } else {
+          if (fairPt) {
+            fetchOverpassPlacesAround(fairPt, 2600, state.category, state.category === 'custom' ? customTerm : '')
+              .then((osmPlaces) => {
+                if (osmPlaces.length > 0) {
+                  state.livePlaces = osmPlaces;
+                  state.liveCacheKey = `${state.category}|osm|${fairPt.lat.toFixed(3)},${fairPt.lng.toFixed(3)}`;
+                  state.dataSourceNotice = `Źródło: OpenStreetMap (${describePlacesStatus(status)}). Oceny Google niedostępne.`;
+                  computeAndRender(osmPlaces, autoFocusBest);
+                } else {
+                  state.livePlaces = [];
+                  state.dataSourceNotice = `Google Places: ${describePlacesStatus(status)}`;
+                  computeAndRender([], autoFocusBest);
+                }
+              });
+          } else {
+            state.livePlaces = [];
+            state.dataSourceNotice = `Google Places: ${describePlacesStatus(status)}`;
+            computeAndRender([], autoFocusBest);
+          }
+        }
+      });
+    }
+
+    function recalculate(autoFocusBest = false, useViewportBounds = false) {
+      if (autoFocusBest || useViewportBounds) state.displayLimit = 10;
+      if (state.googleReady) {
+        searchLiveGooglePlaces(autoFocusBest, useViewportBounds);
+      } else {
+        computeAndRender(WARSAW_PLACES, autoFocusBest, useViewportBounds);
+      }
+    }
+
+    // Wybór maksymalnie 10 lokali bez nachodzenia na siebie i z priorytetem na różne dzielnice
+    function pickSpreadDistrictTop10(scoredPlaces) {
+      const selected = [];
+      const usedDistricts = new Set();
+      const MIN_SEP_KM = 1.35;
+
+      function isFarEnough(candidate) {
+        return selected.every(
+          (chosen) => calcDistanceKm(chosen.lat, chosen.lng, candidate.lat, candidate.lng) >= MIN_SEP_KM
+        );
+      }
+
+      for (const p of scoredPlaces) {
+        if (selected.length >= 10) break;
+        if (!usedDistricts.has(p.district) && isFarEnough(p)) {
+          usedDistricts.add(p.district);
+          selected.push(p);
+        }
+      }
+
+      for (const p of scoredPlaces) {
+        if (selected.length >= 10) break;
+        if (!selected.includes(p) && isFarEnough(p)) {
+          selected.push(p);
+        }
+      }
+
+      return selected;
+    }
+
+    function computeAndRender(sourcePlaces, autoFocusBest, useViewportBounds = false) {
+      const onlyOpen = document.getElementById('onlyOpenCheck')?.checked || false;
+      const timeVal = document.getElementById('timeSelect')?.value || '19:30';
+      const [hh, mm] = timeVal.split(':').map(Number);
+      const selectedHour = hh + (mm || 0) / 60;
+      const isRushHour = (hh >= 7 && hh <= 9) || (hh >= 16 && hh <= 18);
+
+      let filtered = sourcePlaces.filter((place) => {
+        if (state.category === 'drinks') {
+          const nameLower = (place.name || '').toLowerCase();
+          const tagsLower = Array.isArray(place.tags) ? place.tags.join(' ').toLowerCase() : '';
+          if (place.cat === 'coffee' || isExcludedForDrinks(nameLower, tagsLower)) return false;
+        } else if (state.category === 'coffee') {
+          const nameLower = (place.name || '').toLowerCase();
+          const tagsLower = Array.isArray(place.tags) ? place.tags.join(' ').toLowerCase() : '';
+          if (place.cat === 'drinks' || place.cat === 'active' || place.cat === 'dance' || isExcludedForCoffee(nameLower, tagsLower)) return false;
+        } else if (state.category === 'dance') {
+          const nameLower = (place.name || '').toLowerCase();
+          const tagsLower = Array.isArray(place.tags) ? place.tags.join(' ').toLowerCase() : '';
+          if (isExcludedForDance(nameLower, tagsLower)) return false;
+          if (place.cat === 'food' || place.cat === 'coffee') return false;
+        }
+        if (state.category === 'custom') {
+          const q = state.customQuery.trim().toLowerCase();
+          if (q && !state.googleReady) {
+            const hay = `${place.name} ${place.tags.join(' ')}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+        } else if (place.cat && place.cat !== state.category) {
+          return false;
+        }
+
+        if (place.rating === null || place.rating === undefined || place.rating <= 0) return false;
+        if (state.minRating > 0 && place.rating < state.minRating) return false;
+        const isOpen = typeof place.openNowLive === 'boolean' ? place.openNowLive : isOpenAtHour(place.open, selectedHour);
+        if (!isOpen) return false;
+        return true;
+      });
+
+      const hasPeople = state.participants.length > 0;
+      if (!hasPeople && useViewportBounds && state.googleReady && gMap && gMap.getBounds()) {
+        const b = gMap.getBounds();
+        const inBounds = filtered.filter((p) => b.contains(new google.maps.LatLng(p.lat, p.lng)));
+        if (inBounds.length > 0) filtered = inBounds;
+      }
+      const fairPoint = hasPeople ? findFairTimePoint(isRushHour) : null;
+      state.fairPoint = fairPoint;
+
+      const badgeEl = document.getElementById('rankingBadge');
+      if (badgeEl) {
+        const totalAvail = state.allRankedPlaces?.length || 0;
+        badgeEl.textContent = hasPeople
+          ? `Równy czas + najkrótszy dojazd (pokazano ${Math.min(state.displayLimit || 10, totalAvail)}/${totalAvail})`
+          : `TOP ${Math.min(state.displayLimit || 10, totalAvail)} w dzielnicach`;
+      }
+
+      const withTimes = filtered.map((place) => {
+        const isOpen = typeof place.openNowLive === 'boolean' ? place.openNowLive : isOpenAtHour(place.open, selectedHour);
+        if (!hasPeople) {
+          return {
+            ...place,
+            isOpen,
+            times: [],
+            totalTime: 0,
+            spread: 0,
+            maxTime: 0,
+          };
+        }
+
+        const times = state.participants.map((p) => {
+          const distKm = calcDistanceKm(p.lat, p.lng, place.lat, place.lng);
+          const modeObj = MODES.find((m) => m.id === p.mode) || MODES[0];
+          const minutes = estimateTravelMinutes(p, place.lat, place.lng, isRushHour);
+          // Jeśli ktoś wybrał komunikację miejską, ale dystans <= 1.4 km, to podchodzi pieszo (ikona 🚶)
+          const usedWalkForTransit = p.mode === 'TRANSIT' && distKm <= 1.4;
+          return {
+            participantId: p.id,
+            name: p.name,
+            icon: usedWalkForTransit ? '🚶' : modeObj.icon,
+            minutes,
+          };
+        });
+
+        const mins = times.map((t) => t.minutes);
+        const totalTime = mins.reduce((a, b) => a + b, 0);
+        const maxTime = Math.max(...mins);
+        const minTime = Math.min(...mins);
+        const spread = maxTime - minTime;
+
+        return {
+          ...place,
+          isOpen,
+          times,
+          totalTime,
+          spread,
+          maxTime,
+        };
+      });
+
+      // Ranking łączący:
+      // 1) Sprawiedliwość (minimalna różnica minut między uczestnikami)
+      // 2) Najkrótszy możliwy dojazd (niski średni czas przejazdu — dzięki temu nie wyrzuca nas na bok od linii między osobami)
+      // 3) Ocena lokalu
+      // Ocena ważona (Bayesowska): 4.5 przy 1500 opiniach wygrywa z 5.0 przy 4 opiniach
+      const bayesianRating = (rating, reviews, C = 4.2, m = 150) => {
+        if (typeof rating !== 'number') return C;
+        const v = typeof reviews === 'number' && reviews > 0 ? reviews : 0;
+        return (v / (v + m)) * rating + (m / (v + m)) * C;
+      };
+
+      const scored = withTimes.map((place) => {
+        const wRating = bayesianRating(place.rating, place.reviews);
+        if (!hasPeople) {
+          return {
+            ...place,
+            weightedRating: wRating,
+            finalScore: wRating,
+          };
+        }
+
+        const avgTime = place.totalTime / state.participants.length;
+        const fairnessPenalty = place.spread * 1.4;
+        const shortestPenalty = avgTime * 5.2;
+        const ratingBonus = wRating * 2.0;
+        const finalScore = 200 - fairnessPenalty - shortestPenalty + ratingBonus;
+
+        return {
+          ...place,
+          weightedRating: wRating,
+          finalScore,
+        };
+      });
+
+      if (hasPeople && scored.length > 0) {
+        const minPossibleMax = Math.min(...scored.map((p) => p.maxTime));
+        let baseStep = 20;
+        while (baseStep < minPossibleMax && baseStep < 90) {
+          baseStep += 5;
+        }
+        TRAVEL_LIMIT_STEPS = [
+          { value: 0, label: 'Bez limitu' },
+          { value: baseStep, label: `do ${baseStep} min` },
+          { value: baseStep + 10, label: `do ${baseStep + 10} min` },
+          { value: baseStep + 20, label: `do ${baseStep + 20} min` },
+        ];
+        if (state.maxTravelMinutes > 0 && state.maxTravelMinutes < baseStep) {
+          state.maxTravelMinutes = 0;
+        }
+        renderTravelLimitFilters();
+      }
+
+      let travelLimitFallbackNote = '';
+      if (hasPeople && state.maxTravelMinutes > 0) {
+        const withinLimit = scored.filter((p) => p.maxTime <= state.maxTravelMinutes);
+        if (withinLimit.length > 0) {
+          scored.length = 0;
+          scored.push(...withinLimit);
+        } else {
+          travelLimitFallbackNote = `Brak miejsc z dojazdem do ${state.maxTravelMinutes} min — pokazuję najbliższy kompromis.`;
+        }
+      }
+      state.travelLimitFallbackNote = travelLimitFallbackNote;
+
+      scored.sort((a, b) => b.finalScore - a.finalScore);
+
+      let finalPlaces;
+      if (hasPeople && fairPoint) {
+        const avgAll = scored.reduce((acc, p) => acc + p.totalTime / state.participants.length, 0) / Math.max(1, scored.length);
+        const maxAllowedSpread = Math.max(14, avgAll * 0.85);
+        const corridorStrict = scored.filter(
+          (p) => calcDistanceKm(p.lat, p.lng, fairPoint.lat, fairPoint.lng) <= 3.5 && p.spread <= maxAllowedSpread
+        );
+        const corridorRelaxed = scored.filter(
+          (p) => calcDistanceKm(p.lat, p.lng, fairPoint.lat, fairPoint.lng) <= 5.5
+        );
+        if (corridorStrict.length >= 3) {
+          finalPlaces = corridorStrict;
+        } else if (corridorRelaxed.length > 0) {
+          finalPlaces = corridorRelaxed;
+        } else {
+          finalPlaces = scored;
+        }
+      } else {
+        finalPlaces = hasPeople ? scored : pickSpreadDistrictTop10(scored);
+      }
+      state.allRankedPlaces = finalPlaces;
+      finalPlaces = finalPlaces.slice(0, state.displayLimit || 10);
+
+      if (state.selectedSpotId === 'custom_pin' && state.customPinnedSpot) {
+        // zachowaj zaznaczony własny punkt na mapie
+      } else if (autoFocusBest && finalPlaces.length > 0) {
+        state.selectedSpotId = finalPlaces[0].id;
+      } else if (!finalPlaces.some((s) => s.id === state.selectedSpotId)) {
+        state.selectedSpotId = finalPlaces[0]?.id || null;
+      }
+
+      const selectedPlace = finalPlaces.find((p) => p.id === state.selectedSpotId);
+      if (selectedPlace && state.googleReady) {
+        fetchGooglePlaceDetails(selectedPlace);
+      }
+
+      renderResults(finalPlaces);
+      renderGoogleMapMarkers(finalPlaces, autoFocusBest);
+    }
+
+    function getGoogleMapsDirectionsUrl(participant, place) {
+      const modeMap = {
+        TRANSIT: 'transit',
+        DRIVING: 'driving',
+        BICYCLING: 'bicycling',
+        WALKING: 'walking',
+      };
+      const travelmode = modeMap[participant.mode] || 'transit';
+      const origin = `${participant.lat},${participant.lng}`;
+      const destination = encodeURIComponent(`${place.name}, ${place.address}`);
+      let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=${travelmode}`;
+      if (place.googlePlaceId) {
+        url += `&destination_place_id=${encodeURIComponent(place.googlePlaceId)}`;
+      }
+      return url;
+    }
+
+    function toggleCustomSpotPinMode() {
+      state.pickingMapForId = null;
+      state.pickingCustomSpot = !state.pickingCustomSpot;
+      const banner = document.getElementById('mapBanner');
+      const btn = document.getElementById('toggleCustomPinBtn');
+      if (state.pickingCustomSpot) {
+        if (banner) {
+          banner.textContent = 'Kliknij dowolny punkt na mapie, aby obliczyć dojazd dla każdej osoby';
+          banner.classList.remove('hidden');
+        }
+        if (btn) btn.classList.add('bg-[#2870d4]', 'border-[#2870d4]');
+      } else {
+        if (banner) banner.classList.add('hidden');
+        if (btn) btn.classList.remove('bg-[#2870d4]', 'border-[#2870d4]');
+      }
+    }
+
+    function formatDisplayPhrase(str) {
+      if (!str) return '';
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+        async function reverseGeocodePoiFallback(lat, lng) {
+      try {
+        const url = `https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&addressdetails=1&lat=${lat}&lon=${lng}`;
+        const resp = await fetch(url, { headers: { 'Accept-Language': 'pl' } });
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        if (!data) return null;
+        const name = data.name || (data.display_name ? data.display_name.split(',')[0].trim() : null);
+        const addr = data.display_name ? data.display_name.split(',').slice(0, 3).join(', ') : '';
+        return { name, address: addr };
+      } catch {
+        return null;
+      }
+    }
+
+function setCustomPinnedSpot(lat, lng, customName = null, customAddress = null, extra = null) {
+      const displayTitle = customName && customName.trim() ? formatDisplayPhrase(customName.trim()) : 'Wybrany punkt na mapie';
+      state.customPinnedSpot = {
+        id: 'custom_pin',
+        name: displayTitle,
+        address: customAddress || `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
+        lat,
+        lng,
+        phone: extra?.phone || null,
+        website: extra?.website || null,
+        googleUrl: extra?.googleUrl || (extra?.placeId ? `https://www.google.com/maps/place/?q=place_id:${extra.placeId}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(displayTitle + ' ' + (customAddress || `${lat},${lng}`))}`),
+        googlePlaceId: extra?.placeId || null,
+        rating: typeof extra?.rating === 'number' ? extra.rating : null,
+        reviews: typeof extra?.reviews === 'number' ? extra.reviews : null,
+      };
+      state.selectedSpotId = 'custom_pin';
+      document.getElementById('clearTargetDestBtn')?.classList.remove('hidden');
+
+      const destInput = document.getElementById('targetDestinationInput');
+      if (destInput && displayTitle !== 'Wybrany punkt na mapie') {
+        destInput.value = displayTitle;
+      }
+
+      if (gInfoWindow) gInfoWindow.close();
+
+      if (!customAddress && window.google?.maps?.Geocoder) {
+        const geocoder = new google.maps.Geocoder();
+        geocoder.geocode({ location: { lat, lng } }, (results, status) => {
+          if (status === 'OK' && results?.[0]?.formatted_address && state.customPinnedSpot) {
+            state.customPinnedSpot.address = results[0].formatted_address;
+            if (destInput && displayTitle === 'Wybrany punkt na mapie') {
+              destInput.value = results[0].formatted_address;
+            }
+            updateCustomPinnedSpotCard();
+          }
+        });
+      }
+
+      if (gMap) {
+        gMap.panTo({ lat, lng });
+        if (state.participants.length > 0) {
+          const bounds = new google.maps.LatLngBounds();
+          bounds.extend({ lat, lng });
+          state.participants.forEach((p) => bounds.extend({ lat: p.lat, lng: p.lng }));
+          gMap.fitBounds(bounds, 85);
+        }
+      }
+
+      const pool = state.googleReady ? state.livePlaces : WARSAW_PLACES;
+      computeAndRender(pool, false);
+    }
+
+    async function fallbackNominatimWarsawSearch(query, originalQuery) {
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&viewbox=20.85,52.37,21.27,52.09&bounded=0&q=${encodeURIComponent(query)}`;
+        const resp = await fetch(url, { headers: { 'Accept-Language': 'pl' } });
+        if (!resp.ok) return false;
+        const data = await resp.json();
+        if (Array.isArray(data) && data.length > 0) {
+          const hit = data[0];
+          const lat = Number(parseFloat(hit.lat).toFixed(5));
+          const lng = Number(parseFloat(hit.lon).toFixed(5));
+          const title = hit.name || originalQuery;
+          const addr = hit.display_name ? hit.display_name.split(',').slice(0, 3).join(', ') : query;
+          setCustomPinnedSpot(lat, lng, title, addr);
+          return true;
+        }
+      } catch (err) {
+        console.warn('Nominatim fallback error:', err);
+      }
+      return false;
+    }
+
+    async function checkSpecificDestination(rawQuery = null) {
+      const inputEl = document.getElementById('targetDestinationInput');
+      const query = (rawQuery !== null ? rawQuery : inputEl?.value || '').trim();
+      if (!query) return;
+      if (inputEl && rawQuery !== null) inputEl.value = query;
+
+      const qLower = query.toLowerCase();
+
+      // 0. Sprawdź w aktualnie załadowanych wynikach lub lokalnej bazie Warszawy
+      const allKnown = [...(state.livePlaces || []), ...WARSAW_PLACES];
+      const exactKnown = allKnown.find(
+        (p) => p.name.toLowerCase() === qLower || p.name.toLowerCase().includes(qLower) || p.address.toLowerCase().includes(qLower)
+      );
+      if (exactKnown && !state.googleReady) {
+        setCustomPinnedSpot(exactKnown.lat, exactKnown.lng, exactKnown.name, exactKnown.address);
+        return;
+      }
+
+      const localAddr = WARSAW_ADDRESSES.find((a) => a.label.toLowerCase().includes(qLower));
+      if (localAddr && !state.googleReady) {
+        setCustomPinnedSpot(localAddr.lat, localAddr.lng, query, localAddr.label);
+        return;
+      }
+
+      const searchQuery = qLower.includes('warszaw') ? query : `${query}, Warszawa`;
+
+      // 1. Nowe Google Places API (Place.searchByText) jeśli dostępne na kluczu
+      if (state.googleReady && window.google?.maps?.places?.Place?.searchByText) {
+        try {
+          const { places } = await google.maps.places.Place.searchByText({
+            textQuery: searchQuery,
+            fields: ['displayName', 'formattedAddress', 'location'],
+            locationBias: { center: { lat: 52.2297, lng: 21.0122 }, radius: 18000 },
+          });
+          if (places && places.length > 0 && places[0].location) {
+            const top = places[0];
+            setCustomPinnedSpot(
+              Number(top.location.lat().toFixed(5)),
+              Number(top.location.lng().toFixed(5)),
+              top.displayName || query,
+              top.formattedAddress || ''
+            );
+            return;
+          }
+        } catch (e) {
+          console.warn('New Place.searchByText fallback:', e);
+        }
+      }
+
+      // 2. Klasyczne Google PlacesService.textSearch
+      if (state.googleReady && gPlacesService) {
+        const foundViaLegacy = await new Promise((resolve) => {
+          gPlacesService.textSearch({ query: searchQuery }, (results, status) => {
+            if (status === google.maps.places.PlacesServiceStatus.OK && results?.[0]?.geometry?.location) {
+              const top = results[0];
+              setCustomPinnedSpot(
+                Number(top.geometry.location.lat().toFixed(5)),
+                Number(top.geometry.location.lng().toFixed(5)),
+                top.name || query,
+                top.formatted_address || ''
+              );
+              resolve(true);
+            } else {
+              resolve(false);
+            }
+          });
+        });
+        if (foundViaLegacy) return;
+      }
+
+      // 3. Google Geocoder
+      if (state.googleReady && window.google?.maps?.Geocoder) {
+        const foundViaGeo = await new Promise((resolve) => {
+          const geocoder = new google.maps.Geocoder();
+          geocoder.geocode({ address: searchQuery, region: 'PL' }, (geoRes, geoSt) => {
+            if (geoSt === 'OK' && geoRes?.[0]?.geometry?.location) {
+              setCustomPinnedSpot(
+                Number(geoRes[0].geometry.location.lat().toFixed(5)),
+                Number(geoRes[0].geometry.location.lng().toFixed(5)),
+                query,
+                geoRes[0].formatted_address || ''
+              );
+              resolve(true);
+            } else {
+              resolve(false);
+            }
+          });
+        });
+        if (foundViaGeo) return;
+      }
+
+      // 4. Niezawodny fallback OpenStreetMap Nominatim dla Warszawy (działa nawet gdy klucz Google ma tylko Maps JS API!)
+      const foundViaOsm = await fallbackNominatimWarsawSearch(searchQuery, query);
+      if (foundViaOsm) return;
+
+      // 5. Ostatecznie sprawdź czy pasuje do lokalnej bazy
+      if (exactKnown) {
+        setCustomPinnedSpot(exactKnown.lat, exactKnown.lng, exactKnown.name, exactKnown.address);
+        return;
+      }
+      if (localAddr) {
+        setCustomPinnedSpot(localAddr.lat, localAddr.lng, query, localAddr.label);
+        return;
+      }
+
+      alert('Nie znaleziono podanego miejsca w Warszawie. Spróbuj doprecyzować adres lub kliknij miejsce bezpośrednio na mapie.');
+    }
+
+    function clearCustomPinnedSpot() {
+      state.customPinnedSpot = null;
+      state.pickingCustomSpot = false;
+      document.getElementById('clearTargetDestBtn')?.classList.add('hidden');
+      document.getElementById('customSpotCard')?.classList.add('hidden');
+      document.getElementById('mapBanner')?.classList.add('hidden');
+      const destInput = document.getElementById('targetDestinationInput');
+      if (destInput) destInput.value = '';
+      const pool = state.googleReady ? state.livePlaces : WARSAW_PLACES;
+      if (state.selectedSpotId === 'custom_pin') {
+        state.selectedSpotId = pool[0]?.id || null;
+      }
+      computeAndRender(pool, false);
+    }
+
+    function updateCustomPinnedSpotCard() {
+      const card = document.getElementById('customSpotCard');
+      if (!card) return;
+      if (!state.customPinnedSpot) {
+        card.classList.add('hidden');
+        return;
+      }
+      const isSelected = state.selectedSpotId === 'custom_pin';
+      card.className = `px-3.5 border cursor-pointer transition ${
+        isSelected
+          ? 'border-[#2870d4] bg-zinc-800 ring-1 ring-[#2870d4]'
+          : 'border-zinc-700 bg-zinc-800/60 hover:border-zinc-500'
+      }`;
+      const titleEl = document.getElementById('customSpotTitle');
+      const addrEl = document.getElementById('customSpotAddress');
+      const listEl = document.getElementById('customSpotTimesList');
+      const spreadEl = document.getElementById('customSpotSpread');
+      const spot = state.customPinnedSpot;
+      if (titleEl) {
+        titleEl.textContent = spot.name || 'Wybrany punkt na mapie';
+      }
+      const ratingEl = document.getElementById('customSpotRating');
+      if (ratingEl) {
+        ratingEl.innerHTML = typeof spot.rating === 'number'
+          ? `| ★ ${spot.rating.toFixed(1)} <span class="text-[11px] text-zinc-400">(${spot.reviews ?? 0})</span>`
+          : '';
+      }
+      if (addrEl) {
+        addrEl.textContent = spot.address || '';
+        addrEl.classList.toggle('hidden', !isSelected);
+      }
+      const voteWrap = document.getElementById('customSpotVoteBtnWrap');
+      if (voteWrap) {
+        const voteId = spot.googlePlaceId || 'custom_pin';
+        const inVote = state.voteIds.includes(voteId);
+        const escJs = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const mapsLink = spot.googleUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((spot.name || '') + ' ' + (spot.address || ''))}`;
+        voteWrap.innerHTML = `<button
+          type="button"
+          onclick="addCustomPlaceToVote('${escJs(voteId)}', '${escJs(spot.name)}', '${escJs(spot.address)}', ${spot.lat}, ${spot.lng}, { phone: '${escJs(spot.phone || '')}', website: '${escJs(spot.website || '')}', googleUrl: '${escJs(mapsLink)}', placeId: '${escJs(voteId)}', rating: ${typeof spot.rating === 'number' ? spot.rating : 'null'}, reviews: ${typeof spot.reviews === 'number' ? spot.reviews : 'null'} })"
+          class="px-2.5 py-1 text-xs font-bold uppercase border transition ${
+            inVote
+              ? 'bg-[#2870d4] text-white border-[#2870d4]'
+              : 'bg-[#2870d4]/15 text-[#2870d4] border-[#2870d4] hover:bg-[#2870d4]/25'
+          }"
+        >${inVote ? '✓ może tu?' : '+ może tu?'}</button>`;
+      }
+      const linksEl = document.getElementById('customSpotLinks');
+      if (linksEl) {
+        linksEl.classList.toggle('hidden', !isSelected);
+        if (isSelected) {
+          const mapsLink = spot.googleUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((spot.name || '') + ' ' + (spot.address || ''))}`;
+          linksEl.innerHTML = [
+            spot.phone ? `<a href="tel:${spot.phone.replace(/\s+/g, '')}" onclick="event.stopPropagation()" class="text-white hover:text-[#2870d4] font-medium transition">📞 ${spot.phone}</a>` : '',
+            spot.website ? `<a href="${spot.website}" target="_blank" rel="noreferrer" onclick="event.stopPropagation()" class="text-white hover:text-[#2870d4] font-medium transition">🌐 Strona WWW</a>` : '',
+            `<a href="${mapsLink}" target="_blank" rel="noreferrer" onclick="event.stopPropagation()" class="text-white hover:text-[#2870d4] font-medium transition">📍 Google maps ↗</a>`,
+          ].filter(Boolean).join('');
+        }
+      }
+
+      if (state.participants.length === 0) {
+        if (listEl) listEl.innerHTML = `<div class="text-[11px] text-white">Dodaj uczestników w panelu po lewej, aby zobaczyć czasy dojazdu do tego punktu.</div>`;
+        if (spreadEl) spreadEl.textContent = '';
+        return;
+      }
+
+      const timeVal = document.getElementById('timeSelect')?.value || '19:30';
+      const [hh] = timeVal.split(':').map(Number);
+      const isRushHour = (hh >= 7 && hh <= 9) || (hh >= 16 && hh <= 18);
+
+      const times = state.participants.map((p, idx) => {
+        const distKm = calcDistanceKm(p.lat, p.lng, state.customPinnedSpot.lat, state.customPinnedSpot.lng);
+        const modeObj = MODES.find((m) => m.id === p.mode) || MODES[0];
+        const mins = estimateTravelMinutes(p, state.customPinnedSpot.lat, state.customPinnedSpot.lng, isRushHour);
+        const usedWalkForTransit = p.mode === 'TRANSIT' && distKm <= 1.4;
+        const routeColor = PERSON_ROUTE_COLORS[idx % PERSON_ROUTE_COLORS.length];
+        const dirUrl = getGoogleMapsDirectionsUrl(p, state.customPinnedSpot);
+        return {
+          p,
+          mins,
+          icon: usedWalkForTransit ? '🚶' : modeObj.icon,
+          routeColor,
+          dirUrl,
+        };
+      });
+
+      if (listEl) {
+        listEl.innerHTML = times.map((t) => `
+          <span class="inline-flex items-center gap-1 text-zinc-200 font-medium">
+            <span class="w-2 h-2 inline-block shrink-0" style="background-color:${t.routeColor}"></span>
+            <span>${t.icon} ${t.p.name}:</span>
+            <strong class="text-white" id="live_min_custom_pin_${t.p.id}">${t.mins} min</strong>
+          </span>
+        `).join('');
+      }
+
+      const minsArr = times.map((t) => t.mins);
+      const spread = Math.max(...minsArr) - Math.min(...minsArr);
+      if (spreadEl) {
+        spreadEl.innerHTML = `Różnica czasu dojazdu: <strong class="${spread <= 5 ? 'text-[#6b9952]' : spread <= 10 ? 'text-[#c9a24b]' : 'text-[#d64541]'}">${spread === 0 ? 'idealnie po równo (0 min)' : 'max ' + spread + ' min'}</strong>`;
+      }
+    }
+
+    function selectCustomSpotCard() {
+      if (!state.customPinnedSpot) return;
+      state.selectedSpotId = 'custom_pin';
+      const pool = state.googleReady ? state.livePlaces : WARSAW_PLACES;
+      computeAndRender(pool, false);
+      if (state.googleReady && gMap) {
+        gMap.panTo({ lat: state.customPinnedSpot.lat, lng: state.customPinnedSpot.lng });
+      }
+    }
+
+    // Kliknięcie na liście po lewej stronie zaznacza miejsce i centruje mapę Google na tym punkcie
+    function selectSpotFromList(id) {
+      if (state.customPinnedSpot) {
+        const pinVoteId = state.customPinnedSpot.googlePlaceId || 'custom_pin';
+        if (!state.voteIds.includes(pinVoteId)) {
+          state.customPinnedSpot = null;
+          document.getElementById('clearTargetDestBtn')?.classList.add('hidden');
+          document.getElementById('customSpotCard')?.classList.add('hidden');
+        }
+      }
+      state.selectedSpotId = id;
+      const pool = state.googleReady ? state.livePlaces : WARSAW_PLACES;
+      computeAndRender(pool, false);
+
+      if (state.googleReady && gMap) {
+        const target = pool.find((p) => p.id === id);
+        if (target) {
+          gMap.panTo({ lat: target.lat, lng: target.lng });
+          if (gMap.getZoom() < 13) gMap.setZoom(13);
+          if (gInfoWindow) gInfoWindow.close();
+        }
+      }
+    }
+
+    function getHeaderVoteButton() {
+      return document.querySelector('button[onclick="openVoteModal(event)"]') || document.querySelector('button[onclick*="openVoteModal"]');
+    }
+
+    function resolveProposalCardEl(el) {
+      if (!el) return null;
+      return el.closest('[id^="result_card_"]') || el.closest('#customSpotCard') || el;
+    }
+
+    function animateFlyToVote(labelText, sourceEl = null) {
+      const targetBtn = getHeaderVoteButton();
+      const cardEl = resolveProposalCardEl(sourceEl);
+      if (cardEl && cardEl.getBoundingClientRect && targetBtn && targetBtn.getBoundingClientRect) {
+        const sr = cardEl.getBoundingClientRect();
+        const tr = targetBtn.getBoundingClientRect();
+        const clone = cardEl.cloneNode(true);
+        clone.removeAttribute('id');
+        clone.style.position = 'fixed';
+        clone.style.left = `${sr.left}px`;
+        clone.style.top = `${sr.top}px`;
+        clone.style.width = `${sr.width}px`;
+        clone.style.height = `${sr.height}px`;
+        clone.style.margin = '0';
+        clone.style.zIndex = '140';
+        clone.style.pointerEvents = 'none';
+        clone.style.overflow = 'hidden';
+        clone.style.transformOrigin = 'center center';
+        clone.style.boxShadow = '0 18px 40px rgba(40, 112, 212, 0.45)';
+        clone.style.opacity = '1';
+        clone.style.transform = 'translate(0px, 0px) scale(1, 1)';
+        document.body.appendChild(clone);
+
+        const sCx = sr.left + sr.width / 2;
+        const sCy = sr.top + sr.height / 2;
+        const tCx = tr.left + tr.width / 2;
+        const tCy = tr.top + tr.height / 2;
+        const dx = tCx - sCx;
+        const dy = tCy - sCy;
+        const sx = Math.max(0.08, tr.width / Math.max(1, sr.width));
+        const sy = Math.max(0.08, tr.height / Math.max(1, sr.height));
+
+        requestAnimationFrame(() => {
+          clone.style.transition = 'transform 0.58s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.58s ease';
+          clone.style.transform = `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
+          clone.style.opacity = '0.2';
+        });
+
+        targetBtn.classList.add('ring-2', 'ring-[#2870d4]', 'scale-105');
+        setTimeout(() => targetBtn.classList.remove('ring-2', 'ring-[#2870d4]', 'scale-105'), 650);
+        setTimeout(() => clone.remove(), 620);
+        return;
+      }
+
+      const chip = document.createElement('div');
+      chip.className = 'fly-to-vote-chip';
+      chip.textContent = `+ ${labelText || 'Propozycja'}`;
+      chip.style.left = `${window.innerWidth * 0.5}px`;
+      chip.style.top = `${window.innerHeight * 0.45}px`;
+      document.body.appendChild(chip);
+      setTimeout(() => chip.remove(), 720);
+    }
+
+    function animateFlyFromVote(labelText, targetEl = null) {
+      const headerBtn = getHeaderVoteButton();
+      const cardEl = resolveProposalCardEl(targetEl);
+      if (cardEl && cardEl.getBoundingClientRect && headerBtn && headerBtn.getBoundingClientRect) {
+        const tr = cardEl.getBoundingClientRect();
+        const hr = headerBtn.getBoundingClientRect();
+        const clone = cardEl.cloneNode(true);
+        clone.removeAttribute('id');
+        clone.style.position = 'fixed';
+        clone.style.left = `${tr.left}px`;
+        clone.style.top = `${tr.top}px`;
+        clone.style.width = `${tr.width}px`;
+        clone.style.height = `${tr.height}px`;
+        clone.style.margin = '0';
+        clone.style.zIndex = '140';
+        clone.style.pointerEvents = 'none';
+        clone.style.overflow = 'hidden';
+        clone.style.transformOrigin = 'center center';
+        clone.style.boxShadow = '0 18px 40px rgba(40, 112, 212, 0.45)';
+
+        const tCx = tr.left + tr.width / 2;
+        const tCy = tr.top + tr.height / 2;
+        const hCx = hr.left + hr.width / 2;
+        const hCy = hr.top + hr.height / 2;
+        const startDx = hCx - tCx;
+        const startDy = hCy - tCy;
+        const startSx = Math.max(0.08, hr.width / Math.max(1, tr.width));
+        const startSy = Math.max(0.08, hr.height / Math.max(1, tr.height));
+
+        clone.style.opacity = '0.2';
+        clone.style.transform = `translate(${startDx}px, ${startDy}px) scale(${startSx}, ${startSy})`;
+        document.body.appendChild(clone);
+
+        requestAnimationFrame(() => {
+          clone.style.transition = 'transform 0.58s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.58s ease';
+          clone.style.transform = 'translate(0px, 0px) scale(1, 1)';
+          clone.style.opacity = '1';
+        });
+
+        headerBtn.classList.add('ring-2', 'ring-[#2870d4]', 'scale-105');
+        setTimeout(() => headerBtn.classList.remove('ring-2', 'ring-[#2870d4]', 'scale-105'), 650);
+        setTimeout(() => clone.remove(), 620);
+        return;
+      }
+
+      const chip = document.createElement('div');
+      chip.className = 'fly-to-vote-chip';
+      chip.textContent = `− ${labelText || 'Propozycja'}`;
+      chip.style.left = `${window.innerWidth * 0.35}px`;
+      chip.style.top = `36px`;
+      document.body.appendChild(chip);
+      setTimeout(() => chip.remove(), 720);
+    }
+
+    function addCustomPlaceToVote(placeId, name, address, lat, lng, extra = {}) {
+      if (!placeId) return;
+      const alreadyIn = state.voteIds.includes(placeId);
+      if (!alreadyIn && state.voteIds.length >= 3) {
+        showCopyToast('Limit to 3 propozycje');
+        return;
+      }
+      state.customVotePlaces[placeId] = {
+        id: placeId,
+        googlePlaceId: extra.placeId || placeId,
+        name: name || 'Wybrane miejsce',
+        district: inferDistrictFromAddress(address || ''),
+        address: address || `${Number(lat).toFixed(4)}, ${Number(lng).toFixed(4)}`,
+        phone: extra.phone || null,
+        website: extra.website || null,
+        googleUrl: extra.googleUrl || `https://www.google.com/maps/place/?q=place_id:${placeId}`,
+        lat: Number(lat),
+        lng: Number(lng),
+        rating: typeof extra.rating === 'number' ? extra.rating : null,
+        reviews: typeof extra.reviews === 'number' ? extra.reviews : null,
+        open: [0, 24],
+      };
+      if (!alreadyIn) state.voteIds.push(placeId);
+      const badge = document.getElementById('voteCount');
+      if (badge) badge.textContent = state.voteIds.length;
+      animateFlyToVote(name || 'Propozycja', document.activeElement);
+      flashAddedVoteTooltip(placeId);
+      const pool = state.googleReady ? state.livePlaces : WARSAW_PLACES;
+      computeAndRender(pool, false);
+    }
+
+    const voteFlashTimers = {};
+    function flashVoteTooltip(id, label) {
+      if (!state.voteFlashState) state.voteFlashState = {};
+      state.voteFlashState[id] = label;
+      state.justAddedVoteId = id;
+      clearTimeout(voteFlashTimers[id]);
+      voteFlashTimers[id] = setTimeout(() => {
+        if (state.voteFlashState) delete state.voteFlashState[id];
+        if (state.justAddedVoteId === id) state.justAddedVoteId = null;
+        const pool = state.googleReady ? state.livePlaces : WARSAW_PLACES;
+        computeAndRender(pool, false);
+      }, 1800);
+    }
+    function flashAddedVoteTooltip(id) {
+      flashVoteTooltip(id, 'dodano');
+    }
+
+    function toggleVote(id, e) {
+      e.stopPropagation();
+      if (state.voteIds.includes(id)) {
+        const pool = [...(state.livePlaces || []), ...WARSAW_PLACES, ...Object.values(state.customVotePlaces || {})];
+        const found = pool.find((p) => p.id === id);
+        state.voteIds = state.voteIds.filter((x) => x !== id);
+        animateFlyFromVote(found?.name || 'Propozycja', e?.currentTarget || e?.target || null);
+        flashVoteTooltip(id, 'usunięto');
+      } else if (state.voteIds.length < 3) {
+        state.voteIds.push(id);
+        const pool = [...(state.livePlaces || []), ...WARSAW_PLACES, ...Object.values(state.customVotePlaces || {})];
+        const found = pool.find((p) => p.id === id);
+        animateFlyToVote(found?.name || 'Propozycja', e?.currentTarget || e?.target || null);
+        flashAddedVoteTooltip(id);
+      } else {
+        showCopyToast('Limit to 3 propozycje');
+      }
+      document.getElementById('voteCount').textContent = state.voteIds.length;
+      const pool = state.googleReady ? state.livePlaces : WARSAW_PLACES;
+      computeAndRender(pool, false);
+    }
+
+    function renderResults(places) {
+      const list = document.getElementById('resultsList');
+      const countEl = document.getElementById('resultsCount');
+      if (countEl) countEl.textContent = places.length;
+      if (!list) return;
+
+      if (places.length === 0) {
+        const msg = state.dataSourceNotice || 'Brak miejsc spełniających wybrane filtry. Obniż minimalną ocenę lub wpisz inne hasło.';
+        list.innerHTML = `<div class="p-4 bg-zinc-800 border border-amber-500/50 text-xs text-amber-200 text-center font-medium">${msg}</div>`;
+        return;
+      }
+
+      const hasPeople = state.participants.length > 0;
+
+      const diagBlock = `<div id="placesDiagOutput" class="hidden mt-1.5 p-2 bg-[#2870d4]/15 border border-[#2870d4]/60 text-[10px] font-mono text-zinc-200 break-words"></div>`;
+      const diagBtn = state.googleReady
+        ? `<button type="button" onclick="event.stopPropagation(); runPlacesDiagnostic();" class="ml-2 px-2 py-0.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-600 text-[10px] font-bold uppercase text-white shrink-0">Testuj API</button>`
+        : '';
+      const sourceBanner = !state.googleReady
+        ? `<div class="p-2.5 bg-rose-500/15 border border-rose-500/50 text-rose-200 text-[11px] font-bold">TRYB DEMO (brak klucza Google Maps API) — wyświetlane są przykładowe dane lokalne, nie prawdziwe wyniki Google.</div>`
+        : (state.dataSourceNotice
+            ? `<div class="p-2.5 bg-amber-500/15 border border-amber-500/50 text-amber-200 text-[11px] font-bold">${state.dataSourceNotice}</div>`
+            : '');
+      const fallbackBanner = state.travelLimitFallbackNote
+        ? `<div class="p-2.5 bg-amber-500/15 border border-amber-500/50 text-amber-200 text-[11px] font-bold">${state.travelLimitFallbackNote}</div>`
+        : '';
+
+      const displayList = places;
+
+      list.innerHTML = sourceBanner + fallbackBanner + displayList.map((place, idx) => {
+        const isSelected = place.id === state.selectedSpotId;
+        const isUserFind = Boolean(place.isUserFind);
+        const firstNonUserIdx = displayList.findIndex((x) => !x.isUserFind);
+        const isBest = hasPeople && !isUserFind && idx === firstNonUserIdx;
+        const inVote = state.voteIds.includes(place.id);
+        const mapsLink = place.googleUrl || getGoogleMapsUrl(place);
+
+        return `
+          <div
+            id="result_card_${place.id}"
+            onclick="selectSpotFromList('${place.id}')"
+            class="px-3.5 border cursor-pointer transition ${
+              isSelected
+                ? 'border-[#2870d4] bg-zinc-800 ring-1 ring-[#2870d4]'
+                : 'border-zinc-700 bg-zinc-800/60 hover:border-zinc-500'
+            }"
+          >
+            <div class="flex items-center justify-between gap-2 py-3">
+              <div class="space-y-1 min-w-0 flex-1">
+                ${isUserFind ? `<span class="inline-block text-[10px] font-black uppercase tracking-wider px-2 py-0.5 bg-[#8e7cc3] text-white">TWOJE ZNALEZISKO</span>` : ''}
+                ${isBest ? `<span class="inline-block text-[10px] font-black uppercase tracking-wider px-2 py-0.5 bg-[#2870d4] text-white">Najlepszy kompromis</span>` : ''}
+                <div class="flex items-center flex-wrap gap-x-1.5 gap-y-0.5 leading-tight">
+                  <h3 class="font-bold text-sm text-white leading-tight">${place.name}</h3>
+                  ${place.rating !== null ? `<span class="text-xs font-normal text-zinc-300 leading-tight">| ★ ${place.rating.toFixed(1)} <span class="text-[11px] text-zinc-400">(${place.reviews ?? 0})</span></span>` : `<span class="text-xs font-normal text-zinc-400 leading-tight">| brak oceny</span>`}
+                </div>
+                ${isSelected ? `<p class="text-[11px] text-white">${place.address}</p>` : ''}
+              </div>
+              <div class="relative group/votetip inline-flex items-center shrink-0">
+                <button
+                  type="button"
+                  onclick="toggleVote('${place.id}', event)"
+                  class="px-2.5 py-1 text-xs font-bold uppercase border transition leading-none inline-flex items-center ${
+                    inVote
+                      ? 'bg-[#2870d4] text-white border-[#2870d4]'
+                      : 'bg-zinc-800 text-[#2870d4] border-[#2870d4] hover:bg-zinc-700'
+                  }"
+                >
+                  ${inVote ? '✓ może tu?' : '+ może tu?'}
+                </button>
+                <div class="pointer-events-none ${state.voteFlashState && state.voteFlashState[place.id] ? 'opacity-100' : 'opacity-0 group-hover/votetip:opacity-100'} transition-opacity duration-150 absolute bottom-full right-0 mb-1.5 px-2.5 py-1 bg-zinc-800 border border-[#2870d4] text-[#2870d4] text-[10px] font-bold uppercase tracking-wider whitespace-nowrap shadow-xl z-50">
+                  ${(state.voteFlashState && state.voteFlashState[place.id]) ? state.voteFlashState[place.id] : (inVote ? 'usuń z propozycji' : 'dodaj propozycję')}
+                </div>
+              </div>
+            </div>
+
+            ${isSelected ? `
+            <!-- Akcje Google Maps: Telefon, Strona WWW, Google maps (linki bez ramek) -->
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 border-t border-zinc-700 text-[11px] leading-none">
+              ${
+                place.phone
+                  ? `<a href="tel:${place.phone.replace(/\s+/g, '')}" onclick="event.stopPropagation()" class="text-white hover:text-[#2870d4] font-medium transition">
+                      📞 ${place.phone}
+                    </a>`
+                  : ''
+              }
+              ${
+                place.website
+                  ? `<a href="${place.website}" target="_blank" rel="noreferrer" onclick="event.stopPropagation()" class="text-white hover:text-[#2870d4] font-medium transition">
+                      🌐 Strona WWW
+                    </a>`
+                  : ''
+              }
+              <a href="${mapsLink}" target="_blank" rel="noreferrer" onclick="event.stopPropagation()" class="text-white hover:text-[#2870d4] font-medium transition">
+                📍 Google maps ↗
+              </a>
+            </div>
+            ` : ''}
+
+            <!-- Czasy dojazdu uczestników (obok siebie jako tekst) + różnica czasu + "+ może tu?" -->
+            <div class="py-2.5 border-t border-zinc-700 flex flex-col justify-center gap-1.5">
+              ${
+                hasPeople && Array.isArray(place.times) && place.times.length > 0
+                  ? `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+                      ${place.times
+                        .map((t, pIdx) => {
+                          const pObj = state.participants[pIdx];
+                          const routeColor = PERSON_ROUTE_COLORS[pIdx % PERSON_ROUTE_COLORS.length];
+                          return `<span class="inline-flex items-center gap-1 text-zinc-200 font-medium">
+                            <span class="w-2 h-2 inline-block shrink-0" style="background-color:${routeColor}"></span>
+                            <span>${t.icon} ${t.name}:</span>
+                            <strong class="text-white" id="live_min_${place.id}_${pObj?.id || pIdx}">${t.minutes} min</strong>
+                          </span>`;
+                        })
+                        .join('')}
+                    </div>`
+                  : ''
+              }
+              <div class="flex items-center justify-between gap-2 text-[11px] text-zinc-300 leading-tight">
+                ${
+                  hasPeople && typeof place.spread === 'number'
+                    ? `<span>Różnica czasu dojazdu: <strong class="${place.spread <= 5 ? 'text-[#6b9952]' : place.spread <= 10 ? 'text-[#c9a24b]' : 'text-[#d64541]'}">${place.spread === 0 ? 'idealnie po równo (0 min)' : 'max ' + place.spread + ' min'}</strong></span>`
+                    : `<span></span>`
+                }
+
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const totalAvail = state.allRankedPlaces?.length || places.length;
+      if (places.length < totalAvail) {
+        list.innerHTML += `<button type="button" onclick="loadMoreResults()" class="w-full py-2.5 bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-xs font-bold uppercase tracking-wider text-zinc-200 transition">Załaduj kolejne (${places.length}/${totalAvail}) ↓</button>`;
+      }
+    }
+
+    function mapParticipantModeToGoogleTravelMode(mode) {
+      if (!window.google?.maps?.TravelMode) return 'DRIVING';
+      switch (mode) {
+        case 'DRIVING':
+          return google.maps.TravelMode.DRIVING;
+        case 'BICYCLING':
+          return google.maps.TravelMode.BICYCLING;
+        case 'WALKING':
+          return google.maps.TravelMode.WALKING;
+        case 'TRANSIT':
+          return google.maps.TravelMode.TRANSIT;
+        default:
+          return google.maps.TravelMode.DRIVING;
+      }
+    }
+
+    function drawFallbackStraightRoute(p, selectedPlace, color) {
+      const line = new google.maps.Polyline({
+        path: [
+          { lat: p.lat, lng: p.lng },
+          { lat: selectedPlace.lat, lng: selectedPlace.lng },
+        ],
+        geodesic: true,
+        strokeColor: color,
+        strokeOpacity: 0.9,
+        strokeWeight: 4,
+        map: gMap,
+      });
+      gPolylines.push(line);
+    }
+
+    // Wyznaczanie realnej trasy po drogach/ulicach dla każdej osoby w jej własnym, harmonijnym kolorze
+    function renderRoutesAlongRoads(selectedPlace) {
+      if (!state.googleReady || !gMap || !selectedPlace || state.participants.length === 0) return;
+      const currentToken = ++routeRenderToken;
+
+      state.participants.forEach((p, idx) => {
+        const routeColor = PERSON_ROUTE_COLORS[idx % PERSON_ROUTE_COLORS.length];
+        if (!gDirectionsService) {
+          drawFallbackStraightRoute(p, selectedPlace, routeColor);
+          return;
+        }
+
+        const distKm = calcDistanceKm(p.lat, p.lng, selectedPlace.lat, selectedPlace.lng);
+        // Jeśli osoba wybrała komunikację miejską, ale dystans <= 1.4 km, idzie pieszo po chodnikach/ulicach
+        const effectiveMode = p.mode === 'TRANSIT' && distKm <= 1.4 ? 'WALKING' : p.mode;
+        const travelMode = mapParticipantModeToGoogleTravelMode(effectiveMode);
+
+        gDirectionsService.route(
+          {
+            origin: { lat: p.lat, lng: p.lng },
+            destination: { lat: selectedPlace.lat, lng: selectedPlace.lng },
+            travelMode,
+          },
+          (result, status) => {
+            if (currentToken !== routeRenderToken) return;
+            if (status === google.maps.DirectionsStatus.OK && result?.routes?.[0]?.overview_path) {
+              const path = result.routes[0].overview_path;
+              // Ciemna obwódka dla kontrastu na ciemnej mapie
+              const outline = new google.maps.Polyline({
+                path,
+                strokeColor: '#09090b',
+                strokeOpacity: 0.75,
+                strokeWeight: 7,
+                zIndex: 40 + idx,
+                map: gMap,
+              });
+              const routeLine = new google.maps.Polyline({
+                path,
+                strokeColor: routeColor,
+                strokeOpacity: 0.95,
+                strokeWeight: 4,
+                zIndex: 50 + idx,
+                map: gMap,
+              });
+              gPolylines.push(outline, routeLine);
+
+              // Aktualizacja dokładnego czasu z Google Directions na karcie wybranego miejsca
+              const leg = result.routes[0].legs?.[0];
+              if (leg?.duration?.value) {
+                const realMins = Math.max(1, Math.round(leg.duration.value / 60));
+                const minEl = document.getElementById(`live_min_${selectedPlace.id}_${p.id}`);
+                if (minEl) minEl.textContent = `${realMins} min`;
+              }
+            } else {
+              // Fallback dla trybu TRANSIT jeśli Directions API wymaga aktywacji lub brak połączenia
+              gDirectionsService.route(
+                {
+                  origin: { lat: p.lat, lng: p.lng },
+                  destination: { lat: selectedPlace.lat, lng: selectedPlace.lng },
+                  travelMode: google.maps.TravelMode.DRIVING,
+                },
+                (res2, st2) => {
+                  if (currentToken !== routeRenderToken) return;
+                  if (st2 === google.maps.DirectionsStatus.OK && res2?.routes?.[0]?.overview_path) {
+                    const routeLine = new google.maps.Polyline({
+                      path: res2.routes[0].overview_path,
+                      strokeColor: routeColor,
+                      strokeOpacity: 0.9,
+                      strokeWeight: 4,
+                      zIndex: 50 + idx,
+                      map: gMap,
+                    });
+                    gPolylines.push(routeLine);
+                  } else {
+                    drawFallbackStraightRoute(p, selectedPlace, routeColor);
+                  }
+                }
+              );
+            }
+          }
+        );
+      });
+    }
+
+    // Komiksowe chmurki wybuchu (#FFCC00, zaznaczona #2870d4) + białe krzyżyki (X) dla osób + trasy po drogach
+    function renderGoogleMapMarkers(places, shouldFitBounds = false) {
+      if (!state.googleReady || !gMap) return;
+
+      gMarkers.forEach((m) => m.setMap(null));
+      gMarkers = [];
+      gPolylines.forEach((line) => line.setMap(null));
+      gPolylines = [];
+
+      const selectedPlace =
+        state.selectedSpotId === 'custom_pin' && state.customPinnedSpot
+          ? state.customPinnedSpot
+          : places.find((p) => p.id === state.selectedSpotId) || places[0];
+
+      updateCustomPinnedSpotCard();
+
+      if (state.customPinnedSpot) {
+        const isPinSelected = selectedPlace && selectedPlace.id === 'custom_pin';
+        const pinRatingText = typeof state.customPinnedSpot.rating === 'number'
+          ? state.customPinnedSpot.rating.toFixed(1)
+          : '—';
+        if (isPinSelected) {
+          const pinHalo = new google.maps.Marker({
+            position: { lat: state.customPinnedSpot.lat, lng: state.customPinnedSpot.lng },
+            map: gMap,
+            zIndex: 1040,
+            clickable: false,
+            icon: {
+              path: google.maps.SymbolPath.CIRCLE,
+              scale: 24,
+              fillColor: '#8e7cc3',
+              fillOpacity: 0.18,
+              strokeColor: '#8e7cc3',
+              strokeWeight: 2,
+              strokeOpacity: 0.9,
+            },
+          });
+          gMarkers.push(pinHalo);
+        }
+        const pinMarker = new google.maps.Marker({
+          position: { lat: state.customPinnedSpot.lat, lng: state.customPinnedSpot.lng },
+          map: gMap,
+          title: `Wybrany punkt: ${state.customPinnedSpot.address}`,
+          zIndex: 1050,
+          label: {
+            text: pinRatingText,
+            color: '#ffffff',
+            fontSize: '10px',
+            fontWeight: '900',
+          },
+          icon: {
+            path: google.maps.SymbolPath.CIRCLE,
+            scale: isPinSelected ? 16 : 14,
+            fillColor: '#8e7cc3',
+            fillOpacity: 1,
+            strokeWeight: 0,
+          },
+        });
+        pinMarker.addListener('click', () => {
+          state.selectedSpotId = 'custom_pin';
+          renderResults(places);
+          renderGoogleMapMarkers(places, false);
+          requestAnimationFrame(() => {
+            const cardEl = document.getElementById('customSpotCard');
+            if (cardEl) {
+              cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          });
+        });
+        gMarkers.push(pinMarker);
+      }
+
+      if (selectedPlace && state.participants.length > 0) {
+        renderRoutesAlongRoads(selectedPlace);
+      }
+
+      const hasPeopleForColor = state.participants.length > 0;
+      const firstNonUserIdxMap = places.findIndex((x) => !x.isUserFind);
+
+      places.forEach((place, idx) => {
+        const isSelected = selectedPlace && place.id === selectedPlace.id;
+        const isBestMarker = hasPeopleForColor && !place.isUserFind && idx === firstNonUserIdxMap;
+        const starFill = isBestMarker ? '#2870d4' : '#e69f00'; // Najlepszy kompromis / v67 Twoje znalezisko
+        const textColor = '#ffffff';
+
+        if (isSelected) {
+          const halo = new google.maps.Marker({
+            position: { lat: place.lat, lng: place.lng },
+            map: gMap,
+            zIndex: 990,
+            clickable: false,
+            icon: {
+              path: google.maps.SymbolPath.CIRCLE,
+              scale: 24,
+              fillColor: starFill,
+              fillOpacity: 0.18,
+              strokeColor: starFill,
+              strokeWeight: 2,
+              strokeOpacity: 0.9,
+            },
+          });
+          gMarkers.push(halo);
+        }
+
+        const marker = new google.maps.Marker({
+          position: { lat: place.lat, lng: place.lng },
+          map: gMap,
+          title: `${place.name} (${place.rating !== null ? '★ ' + place.rating.toFixed(1) : 'brak oceny'})`,
+          zIndex: isSelected ? 999 : (isBestMarker ? 200 : 100),
+          label: {
+            text: `${place.rating !== null ? place.rating.toFixed(1) : '—'}`,
+            color: textColor,
+            fontSize: '10px',
+            fontWeight: '900',
+          },
+          icon: {
+            path: google.maps.SymbolPath.CIRCLE,
+            scale: isSelected ? 16 : 14,
+            fillColor: starFill,
+            fillOpacity: 1,
+            strokeWeight: 0,
+          },
+        });
+        marker.placeId = place.id;
+
+        marker.addListener('click', () => {
+          state.selectedSpotId = place.id;
+          renderResults(places);
+          renderGoogleMapMarkers(places, false);
+          requestAnimationFrame(() => {
+            const cardEl = document.getElementById(`result_card_${place.id}`);
+            if (cardEl) {
+              cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          });
+
+          if (gInfoWindow) gInfoWindow.close();
+        });
+
+        gMarkers.push(marker);
+      });
+
+      // Krzyżyki (X) w kolorze trasy danej osoby (bez czarnego konturu)
+      state.participants.forEach((p, idx) => {
+        const routeColor = PERSON_ROUTE_COLORS[idx % PERSON_ROUTE_COLORS.length];
+        const marker = new google.maps.Marker({
+          position: { lat: p.lat, lng: p.lng },
+          map: gMap,
+          title: `${p.name} (${p.address})`,
+          zIndex: 850,
+          icon: {
+            path: WHITE_X_PATH,
+            scale: 1.35,
+            fillColor: routeColor,
+            fillOpacity: 1,
+            strokeWeight: 0,
+          },
+        });
+        gMarkers.push(marker);
+      });
+
+      if (shouldFitBounds && selectedPlace && state.participants.length > 0) {
+        const bounds = new google.maps.LatLngBounds();
+        bounds.extend({ lat: selectedPlace.lat, lng: selectedPlace.lng });
+        state.participants.forEach((p) => bounds.extend({ lat: p.lat, lng: p.lng }));
+        ignoreNextBoundsChange = true;
+        gMap.fitBounds(bounds, 75);
+      }
+    }
+
+    function getSelectedDayTimeLabel() {
+      const daySel = document.getElementById('daySelect');
+      const timeSel = document.getElementById('timeSelect');
+      const dayText = daySel?.selectedOptions?.[0]?.textContent?.trim() || 'Piątek';
+      const timeText = timeSel?.value || '19:30';
+      return `${dayText} ${timeText}`;
+    }
+
+    function getPlaceTravelLines(place) {
+      if (!state.participants.length) return [];
+      const timeVal = document.getElementById('timeSelect')?.value || '19:30';
+      const [hh, mm] = timeVal.split(':').map(Number);
+      const isRushHour = (hh >= 7 && hh <= 9) || (hh >= 16 && hh <= 18);
+      return state.participants.map((p, idx) => {
+        const distKm = calcDistanceKm(p.lat, p.lng, place.lat, place.lng);
+        const modeObj = MODES.find((m) => m.id === p.mode) || MODES[0];
+        const mins = estimateTravelMinutes(p, place.lat, place.lng, isRushHour);
+        const usedWalk = p.mode === 'TRANSIT' && distKm <= 1.4;
+        let label = usedWalk ? 'z buta' : modeObj.label.toLowerCase();
+        if (label === 'komunikacja') label = 'zbiorkom';
+        else if (label === 'pieszo') label = 'z buta';
+        const icon = usedWalk ? '🚶' : modeObj.icon;
+        const personLabel = (p.name || `Osoba ${idx + 1}`).trim();
+        return { personLabel, icon, label, mins };
+      });
+    }
+
+    function openVoteModal(ev = null) {
+      if (!state.voteIds || state.voteIds.length === 0) {
+        showCopyToast('dodaj swoje propozycje', ev);
+        return;
+      }
+      const daySel = document.getElementById('daySelect');
+      const timeSel = document.getElementById('timeSelect');
+      const dayText = daySel?.selectedOptions?.[0]?.textContent?.trim() || 'Piątek';
+      const timeText = timeSel?.value || '19:30';
+      const subEl = document.getElementById('voteModalSubtitle');
+      if (subEl) {
+        subEl.textContent = `Kiedy? ${dayText} o ${timeText} A oto Twoje propozycje miejsca:`;
+      }
+      const container = document.getElementById('voteCandidatesList');
+      const poolMap = new Map();
+      [...(state.googleReady ? state.livePlaces : WARSAW_PLACES), ...WARSAW_PLACES, ...Object.values(state.customVotePlaces || {})].forEach((p) => {
+        if (p && p.id && !poolMap.has(p.id)) poolMap.set(p.id, p);
+      });
+      const selected = state.voteIds.map((id) => poolMap.get(id)).filter(Boolean);
+      if (selected.length === 0) {
+        container.innerHTML = `<div class="text-xs text-zinc-300 p-3 bg-zinc-900 border border-zinc-700">Nie wybrano jeszcze żadnego miejsca. Kliknij „może tu?” na maksymalnie 3 kartach lokali.</div>`;
+      } else {
+        container.innerHTML = selected
+          .map((s, i) => {
+            const travelLines = getPlaceTravelLines(s);
+            const travelHtml = travelLines.length
+              ? `<div class="mt-1.5 space-y-0.5 text-[11px] text-zinc-400">${travelLines
+                  .map((t) => `<div>${t.icon} ${t.personLabel}: <span class="text-zinc-200 font-bold">${t.mins} min</span> (${t.label})</div>`)
+                  .join('')}</div>`
+              : '';
+            return `<div class="p-3 border border-zinc-700 bg-zinc-900 flex items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-white">${i + 1}. ${s.name}</div>
+                <div class="text-[11px] text-white">${s.district} · ${s.address} · ${s.rating !== null ? '★ ' + s.rating.toFixed(1) : 'brak oceny'}</div>
+                ${travelHtml}
+              </div>
+              <button type="button" onclick="toggleVote('${s.id}', event); openVoteModal();" class="text-xs text-rose-400 font-bold uppercase shrink-0">Usuń</button>
+            </div>`;
+          })
+          .join('');
+      }
+      document.getElementById('voteModal').classList.remove('hidden');
+    }
+
+    function closeVoteModal() {
+      document.getElementById('voteModal').classList.add('hidden');
+    }
+
+    function copyShareSummary() {
+      const poolMap = new Map();
+      [...(state.googleReady ? state.livePlaces : WARSAW_PLACES), ...WARSAW_PLACES, ...Object.values(state.customVotePlaces || {})].forEach((p) => {
+        if (p && p.id && !poolMap.has(p.id)) poolMap.set(p.id, p);
+      });
+      const selected = state.voteIds.map((id) => poolMap.get(id)).filter(Boolean);
+      const daySel = document.getElementById('daySelect');
+      const timeSel = document.getElementById('timeSelect');
+      const dayText = daySel?.selectedOptions?.[0]?.textContent?.trim() || 'Piątek';
+      const timeText = timeSel?.value || '19:30';
+      let text = `Spotkanie – ${dayText}  o ${timeText}! Moja propozycja miejsc:`;
+      if (selected.length > 0) {
+        const items = selected
+          .map((s, i) => {
+            const lines = getPlaceTravelLines(s);
+            const travelText = lines.length
+              ? '\n' + lines.map((t) => `   - ${t.personLabel}: ok. ${t.mins} min (${t.label})`).join('\n')
+              : '';
+            return `${i + 1}. ${s.name} (${s.address}) — ${s.rating !== null ? '★ ' + s.rating.toFixed(1) : 'brak oceny'} | ${s.googleUrl || getGoogleMapsUrl(s)}${travelText}`;
+          })
+          .join('\n');
+        text += '\n' + items;
+      } else {
+        text += ' (jeszcze nie zaznaczono miejsc)';
+      }
+      const triggerEl = document.activeElement;
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => showCopyToast('skopiowano!', triggerEl)).catch(() => showCopyToast('skopiowano!', triggerEl));
+      } else {
+        showCopyToast('skopiowano!', triggerEl);
+      }
+    }
+
+    let isLoadingMore = false;
+    function setMapSpinner(visible) {
+      const sp = document.getElementById('mapLoadingSpinner');
+      if (!sp) return;
+      if (visible) sp.classList.remove('hidden');
+      else sp.classList.add('hidden');
+    }
+
+    function loadMoreResults() {
+      if (isLoadingMore) return;
+      const total = state.allRankedPlaces?.length || 0;
+      if ((state.displayLimit || 10) >= total) return;
+      isLoadingMore = true;
+      setMapSpinner(true);
+      setTimeout(() => {
+        state.displayLimit = Math.min(total, (state.displayLimit || 10) + 10);
+        const shown = state.allRankedPlaces.slice(0, state.displayLimit);
+        renderResults(shown);
+        renderGoogleMapMarkers(shown, false);
+        setMapSpinner(false);
+        isLoadingMore = false;
+      }, 650);
+    }
+
+    function toggleSection(bodyId, chevronId) {
+      const body = document.getElementById(bodyId);
+      const chev = document.getElementById(chevronId);
+      if (!body) return;
+      const willOpen = body.classList.contains('hidden');
+      body.classList.toggle('hidden');
+      if (chev) chev.textContent = willOpen ? '▾' : '▸';
+    }
+
+    function attachResultsInfiniteScroll() {
+      const resultsList = document.getElementById('resultsList');
+      const scrollContainer = resultsList?.parentElement?.parentElement;
+      if (!scrollContainer || scrollContainer.dataset.infScrollAttached) return;
+      scrollContainer.dataset.infScrollAttached = '1';
+      scrollContainer.addEventListener('scroll', () => {
+        const threshold = 140;
+        if (scrollContainer.scrollTop + scrollContainer.clientHeight >= scrollContainer.scrollHeight - threshold) {
+          loadMoreResults();
+        }
+      });
+    }
+
+
+    function toggleWelcomeCustomBox() {
+      const box = document.getElementById('welcomeCustomBox');
+      if (!box) return;
+      const willShow = box.classList.contains('hidden');
+      box.classList.toggle('hidden');
+      if (willShow) {
+        const inp = document.getElementById('welcomeCustomInput');
+        if (inp) inp.focus();
+      }
+    }
+
+    function dismissMiniTutorial() {
+      const el = document.getElementById('miniTutorialBanner');
+      if (el) el.classList.add('hidden');
+    }
+
+    function initMiniTutorial() {
+      const el = document.getElementById('miniTutorialBanner');
+      if (el) el.classList.remove('hidden');
+    }
+
+    function setMobileView(view) {
+      const listPanel = document.getElementById('leftControlPanel');
+      const mapPanel = document.getElementById('rightMapPanel');
+      const listBtn = document.getElementById('mobileTabListBtn');
+      const mapBtn = document.getElementById('mobileTabMapBtn');
+      if (!listPanel || !mapPanel) return;
+      if (view === 'map') {
+        listPanel.classList.add('hidden');
+        mapPanel.classList.remove('hidden');
+        if (mapBtn) { mapBtn.classList.add('bg-[#2870d4]', 'text-white'); mapBtn.classList.remove('bg-zinc-900', 'text-zinc-300'); }
+        if (listBtn) { listBtn.classList.remove('bg-[#2870d4]', 'text-white'); listBtn.classList.add('bg-zinc-900', 'text-zinc-300'); }
+        if (window.google?.maps && gMap) {
+          setTimeout(() => { google.maps.event.trigger(gMap, 'resize'); }, 60);
+        }
+      } else {
+        mapPanel.classList.add('hidden');
+        listPanel.classList.remove('hidden');
+        if (listBtn) { listBtn.classList.add('bg-[#2870d4]', 'text-white'); listBtn.classList.remove('bg-zinc-900', 'text-zinc-300'); }
+        if (mapBtn) { mapBtn.classList.remove('bg-[#2870d4]', 'text-white'); mapBtn.classList.add('bg-zinc-900', 'text-zinc-300'); }
+      }
+    }
+
+    let copyToastTimer = null;
+    function showCopyToast(msg = 'skopiowano!', source = null) {
+      const toast = document.getElementById('copyToast');
+      if (!toast) return;
+      toast.textContent = msg;
+
+      let x = lastPointerPos.x;
+      let y = lastPointerPos.y;
+
+      if (source && typeof source.clientX === 'number' && typeof source.clientY === 'number' && (source.clientX !== 0 || source.clientY !== 0)) {
+        x = source.clientX;
+        y = source.clientY;
+      } else if (source && source.currentTarget && source.currentTarget.getBoundingClientRect) {
+        const r = source.currentTarget.getBoundingClientRect();
+        if (r.width || r.height) { x = r.left + r.width / 2; y = r.bottom; }
+      } else if (source && source.getBoundingClientRect) {
+        const r = source.getBoundingClientRect();
+        if (r.width || r.height) { x = r.left + r.width / 2; y = r.bottom; }
+      }
+
+      toast.style.bottom = 'auto';
+      toast.style.transform = 'none';
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+
+      const rect = toast.getBoundingClientRect();
+      const tw = rect.width || 190;
+      const th = rect.height || 38;
+      const pad = 12;
+
+      let left = x + 14;
+      if (left + tw > window.innerWidth - pad) {
+        left = Math.max(pad, x - tw - 14);
+      }
+      let top = y + 14;
+      if (top + th > window.innerHeight - pad) {
+        top = Math.max(pad, y - th - 14);
+      }
+
+      toast.style.left = `${Math.round(left)}px`;
+      toast.style.top = `${Math.round(top)}px`;
+
+      clearTimeout(copyToastTimer);
+      copyToastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2000);
+    }
+
+    let lastPointerPos = { x: Math.round(window.innerWidth / 2), y: Math.round(window.innerHeight * 0.75) };
+    document.addEventListener('pointerdown', (e) => {
+      if (typeof e.clientX === 'number' && typeof e.clientY === 'number' && (e.clientX !== 0 || e.clientY !== 0)) {
+        lastPointerPos = { x: e.clientX, y: e.clientY };
+      }
+    }, { capture: true, passive: true });
+
+    // Start
+    initMiniTutorial();
+    hydrateWelcomeIcons();
+    renderWelcomeParticipants();
+    attachResultsInfiniteScroll();
+    renderCategoryButtons();
+    renderRatingFilters();
+    renderTravelLimitFilters();
+    renderParticipants();
+    recalculate(false);
+    if (state.apiKey) {
+      loadGoogleMapsScript();
+    }
+  </script>
+  <!-- Dymek potwierdzenia kopiowania -->
+  <div id="copyToast" class="pointer-events-none opacity-0 transition-opacity duration-200 fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] px-4 py-2 bg-[#26a69a] border border-[#4db6ac] text-white text-xs font-black uppercase tracking-wider shadow-2xl whitespace-nowrap">
+    skopiowano!
+  </div>
+</body>
+</html>
